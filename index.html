@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#252620">
+  <meta name="description" content="Follow Python code through a tiny café. Explore 25 free lessons with interactive data, memory and app previews.">
+  <title>Python Learner</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="course.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#lesson-title">Skip to lesson</a>
+  <header class="topbar">
+    <a class="brand" href="#hello-python" aria-label="Python Learner home"><img src="icon.svg" width="36" height="36" alt=""><span>Python Learner</span></a>
+    <nav id="sections" aria-label="Main navigation"></nav>
+    <div class="tools"><button id="find" class="find" aria-label="Find a lesson"></button><button id="theme" class="icon-button"></button></div>
+  </header>
+  <main class="layout">
+    <section class="board" aria-label="Interactive lesson workspace">
+      <div class="canvas">
+        <div class="canvas-toolbar"><button id="outline" aria-haspopup="dialog"></button><span class="legend"><i></i> Active value</span></div>
+        <div class="scene-heading"><p class="eyebrow" id="lesson-number"></p><h1 id="lesson-title" tabindex="-1"></h1><p id="description"></p></div>
+        <div class="mobile-line" aria-label="Current Python instruction"><small id="mobile-line-number"></small><code id="mobile-code"></code></div>
+        <div class="scene-viewport" id="scene-viewport" role="region" aria-label="Lesson diagram" tabindex="0">
+        <div class="scene" id="scene">
+          <section class="lane source-lane"><h2><span>01</span> Input data</h2><div class="panel source-panel"><div class="panel-title"><i id="data-icon"></i><h3 id="source-title"></h3></div><div id="source-data"></div></div></section>
+          <section class="lane state-lane"><i class="packet" aria-hidden="true"></i><h2><span>02</span> Python state</h2><div class="panel state-panel"><div class="panel-title"><i id="state-icon"></i><h3>Watched values</h3></div><div id="state"></div><div class="state-foot" id="state-foot"></div></div></section>
+          <section class="lane preview-lane"><i class="packet" aria-hidden="true"></i><h2><span>03</span> App preview</h2><div class="app-window"><div class="address"><span class="lights"><i></i><i></i><i></i></span><span id="address"></span></div><div class="app-banner"><div><small>FERN CAFÉ</small><h3 id="app-title"></h3></div><canvas id="cup" width="220" height="160" aria-hidden="true"></canvas></div><div id="app-body"></div></div></section>
+        </div>
+        </div>
+        <div class="scene-foot"><span id="scene-context"></span><div class="scene-actions">
+          <button id="motion" aria-label="Reduce motion" aria-pressed="false"></button>
+          <div id="canvas-controls" class="canvas-controls" role="group" aria-label="Canvas controls">
+            <div class="transport-group">
+              <button type="button" id="playback" title="Play this lesson from the beginning">Start</button>
+              <button type="button" id="restart" title="Restart lesson from step one (R)">Restart</button>
+              <button type="button" id="pause-resume" disabled>Pause</button>
+            </div>
+            <div class="view-group">
+              <button type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out" aria-controls="scene"></button>
+              <button type="button" id="full-screen" aria-label="Enter full screen" title="Enter full screen"></button>
+              <button type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in" aria-controls="scene"></button>
+            </div>
+            <label class="speed-control">Speed
+              <select id="speed" title="Lesson playback speed (1× is normal)">
+                <option value="0.25">0.25×</option><option value="0.5">0.5×</option>
+                <option value="0.75">0.75×</option><option value="1" selected>1×</option>
+              </select>
+            </label>
+          </div>
+        </div></div>
+      </div>
+      <div class="timeline"><div class="timeline-label">Lesson timeline</div><div class="steps" id="steps" aria-label="Lesson steps"></div></div>
+    </section>
+    <aside class="rail" aria-label="Lesson details">
+      <section class="explain">
+        <div class="step-meta"><span id="step-num"></span><span id="level"></span></div>
+        <div class="meter" id="meter"></div>
+        <h2 id="step-title"></h2><p id="detail"></p>
+        <div class="controls"><button id="back"></button><button id="next"></button></div>
+      </section>
+      <section class="inspector"><div class="inspector-title"><span id="code-icon"></span><h2>Python code</h2><small id="filename"></small></div><div class="code-scroll" tabindex="0" role="region" aria-label="Lesson source code"><div id="code"></div></div></section>
+      <section class="console"><div class="inspector-title"><span id="console-icon"></span><h2>Console output</h2></div><pre id="output"></pre></section>
+    </aside>
+  </main>
+  <dialog id="library" aria-labelledby="library-title"><div class="library-head"><div><p class="eyebrow">PYTHON LEARNER</p><h2 id="library-title">Course outline</h2></div><button id="close" class="icon-button" aria-label="Close course outline"></button></div><div class="library-body"><label for="search">Find a lesson</label><input id="search" type="search" placeholder="Search by topic or lesson"><p id="size"></p><nav id="chapters" aria-label="Course lessons"></nav></div></dialog>
+  <div id="announce" class="sr-only" role="status" aria-atomic="true"></div>
+  <noscript>Enable JavaScript to follow the interactive lessons.</noscript>
+</body>
+</html>
