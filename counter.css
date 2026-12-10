@@ -1,4 +1,4 @@
-/* The two writing lessons put the editor and the counter on the same work surface. */
+/* The writing lessons put the editor and the counter on the same work surface. */
 .workbench[hidden], .workbench [hidden] {display:none}
 .writing-lesson .mobile-line,.writing-lesson .rail .inspector {display:none}
 .writing-lesson .canvas {display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);grid-template-rows:auto auto 1fr auto;align-content:start;column-gap:18px;padding-inline:clamp(14px,1.6vw,30px)}
@@ -21,6 +21,9 @@
 .writing-lesson .menu-board {min-height:84px}
 .writing-lesson .menu-board .message {font-size:1rem;overflow-wrap:anywhere}
 .writing-lesson .app-body-inner {padding:8px}
+.ticket-paper {padding:10px 12px 14px;background:#fffcef;color:#362f25;border:1px solid #d2c9ad;border-bottom:3px dotted #b1a68b;box-shadow:1px 2px 3px #35261518;font:.81rem/1.6 var(--mono)}
+.ticket-head {border-bottom:1px dashed #a69b84;padding-bottom:5px;margin-bottom:6px;color:#60533d;font-size:.66rem;letter-spacing:.045em;text-transform:uppercase}
+.ticket-paper .message {white-space:pre-wrap;overflow-wrap:anywhere}
 .counter-note,.slip-line {overflow-wrap:anywhere}
 .counter-note {font-size:.8rem;line-height:1.45;margin:2px 0 10px}
 .slip-label {display:block;font-size:.67rem;color:var(--muted);margin-bottom:4px}

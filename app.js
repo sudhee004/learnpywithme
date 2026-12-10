@@ -36,7 +36,12 @@ const paths = {
 function icon(name){return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+paths[name]+'</svg>'}
 function read(key){try{return localStorage.getItem("pythonlearner:"+key)}catch{return null}}
 function save(key,value){try{localStorage.setItem("pythonlearner:"+key,value)}catch{/* The lesson also works without storage. */}}
-function chapterIndex(index){return index < 5 ? 0 : 1 + Math.floor((index - 5) / 4)}
+const chapterStarts = chapters.map(chapter => lessons.findIndex(lesson => lesson.id === chapter.first));
+function chapterIndex(index){return chapterStarts.findLastIndex(start => start <= index)}
+function lessonNumber(index){
+  const chapter = chapterIndex(index);
+  return (chapter + 1) + "." + (index - chapterStarts[chapter] + 1);
+}
 function level(index){return ["Beginner","Beginner","Beginner","Intermediate","Intermediate","Advanced"][chapterIndex(index)]}
 let completed = new Set();
 try{const saved=JSON.parse(read("complete") || "[]");if(Array.isArray(saved)) completed=new Set(saved.filter(id=>lessons.some(item=>item.id===id)))}catch{/* Ignore damaged local preferences. */}
@@ -168,11 +173,11 @@ drawCup();
 function refreshLibrary(){
   const query=$("search").value.toLowerCase().trim();
   let count=0;
-  $("chapters").innerHTML=chapters.map((name,ci)=>{
-    const matches=lessons.map((item,i)=>({item,i})).filter(({item,i})=>chapterIndex(i)===ci && (name+" "+item.title+" "+item.id+" "+item.description+" "+item.code.join(" ")).toLowerCase().includes(query));
+  $("chapters").innerHTML=chapters.map(({title:name},ci)=>{
+    const matches=lessons.map((item,i)=>({item,i})).filter(({item,i})=>chapterIndex(i)===ci && (lessonNumber(i)+" "+name+" "+item.title+" "+item.id+" "+item.description+" "+item.code.join(" ")).toLowerCase().includes(query));
     count+=matches.length;if(!matches.length)return "";
-    const links=matches.map(({item,i})=>'<a href="#'+item.id+'" '+(i===lessonIndex?'aria-current="page"':'')+'><span>'+number(i+1)+' · '+esc(item.title)+'</span>'+(completed.has(item.id)?'<small>Completed</small>':"")+'</a>').join("");
-    return '<details '+(query||ci===chapterIndex(lessonIndex)?"open":"")+'><summary>'+number(ci+1)+' · '+esc(name)+'</summary>'+links+'</details>';
+    const links=matches.map(({item,i})=>'<a href="#'+item.id+'" '+(i===lessonIndex?'aria-current="page"':'')+'><span>'+lessonNumber(i)+' '+esc(item.title)+'</span>'+(completed.has(item.id)?'<small>Completed</small>':"")+'</a>').join("");
+    return '<details '+(query||ci===chapterIndex(lessonIndex)?"open":"")+'><summary>'+(ci+1)+'. '+esc(name)+'</summary>'+links+'</details>';
   }).join("");
   $("size").textContent=query ? count+" matching lesson"+(count===1?"":"s") : chapters.length+" chapters · "+lessons.length+" free lessons · "+completed.size+" completed";
 }
@@ -184,7 +189,10 @@ function openLibrary(focusSearch){
 $("find").onclick=()=>openLibrary(true);$("outline").onclick=()=>openLibrary(false);
 $("close").onclick=()=>$("library").close();$("search").oninput=refreshLibrary;
 $("library").onclick=e=>{if(e.target===$("library")){const r=$("library").getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$("library").close()}};
-$("chapters").onclick=e=>{const link=e.target.closest("a");if(link){$("library").close();if(link.hash===location.hash){move(0)}$("lesson-title").focus({preventScroll:true})}};
+$("chapters").onclick=e=>{
+  const link=e.target.closest("a");
+  if(link){$("library").close();if(link.hash===location.hash){move(0)}$("lesson-title").focus({preventScroll:true})}
+};
 
 function shownOutput(item){return item.frames.slice(0,step+1).filter(s=>s.print!==undefined).map(s=>s.print)}
 function lessonFrame(){
@@ -192,7 +200,7 @@ function lessonFrame(){
   document.body.classList.toggle("writing-lesson",Boolean(item.practice));
   $("workbench").hidden=!item.practice;
   document.title=item.title+" · Python Learner";$("lesson-title").textContent=item.title;$("description").textContent=item.description;
-  $("lesson-number").textContent="Lesson "+number(lessonIndex+1)+" / "+number(lessons.length)+"  ·  "+chapters[chapter];
+  $("lesson-number").textContent="Lesson "+lessonNumber(lessonIndex)+"  ·  "+chapters[chapter].title;
   $("outline").innerHTML=icon("list")+'Course outline '+icon("down");$("level").textContent=item.practice?"Beginner":level(lessonIndex);
   $("source-title").textContent=item.source;$("app-title").textContent=item.app;$("address").textContent="fern.cafe / "+item.app.toLowerCase().replaceAll(" ","-");
   $("filename").textContent=item.id.replaceAll("-","_")+".py";

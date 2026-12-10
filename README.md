@@ -1,6 +1,6 @@
 # Python Learner
 
-Learn Python at a neighbourhood café. Follow a line of code and see what changes on the counter or pickup board. The free course has 25 lessons across six chapters. Two lessons have a live editor with five hands-on parts each. The other 23 use guided examples, from a café ticket to generators and asynchronous functions.
+Learn Python at a neighbourhood café. Follow a line of code and see what changes on the counter or pickup board. The free course has 25 lessons across six chapters. Three lessons have a live editor with five hands-on parts each. The other 22 use guided examples. Use the chapter and lesson numbers to find your place in the course outline or search for a number such as `1.2`.
 
 ## Run locally
 
@@ -19,7 +19,11 @@ Open [the local course](http://127.0.0.1:4177/) in your browser and keep the ser
 3. Choose **Run my code**. Your exact words appear on the **Welcome board** and in **Console output**. On a phone, **View my board** jumps to your result. The **Order slip** shows the target for the exercise.
 4. Try leaving out the closing quote and run it again. Read the Python error, choose **Go to error line**, fix the line, and rerun it. **Hint** offers help for the current exercise.
 
-In [Defining a function](http://127.0.0.1:4177/#functions), write a chai announcement once and call it twice. Try leaving off the brackets, repair an indentation error, then write your own lemon tea announcement. Each part saves your draft in this browser. A part counts as solved when your run meets its exercise goal.
+Python accepts a space between `print` and its opening bracket. If a phone adds spaces at the start of simple print or assignment lines, the editor can ignore them for that run and shows a note. Functions and loops keep Python’s usual block indentation.
+
+In [1.2 Your first chai ticket](http://127.0.0.1:4177/#first-ticket), put a drink and its price on a takeaway ticket, change a chai order to filter coffee, fix a misspelt name, and write a fresh ticket for lemon tea. **View my ticket** takes you to the receipt printed by your own code.
+
+In [4.1 Defining a function](http://127.0.0.1:4177/#functions), write a chai announcement once and call it twice. Try leaving off the brackets, repair an indentation error, then write your own lemon tea announcement. Each part saves your draft in this browser. A part counts as solved when your run meets its exercise goal.
 
 ## Lesson controls
 
@@ -39,4 +43,4 @@ Use the left and right arrow keys to step through a lesson, `R` to restart playb
 
 ## Project files
 
-`course.js` lists the lessons. `counter-lessons.js` contains the two hands-on lessons. Each run starts a fresh browser worker using the bundled [Pyodide 0.27.7 runtime](https://github.com/pyodide/pyodide/releases/tag/0.27.7). See the [runtime licence](vendor/pyodide/LICENSE) and [Inter font licence](Inter-LICENSE.txt).
+`course.js` lists the chapters and lessons. `counter-lessons.js` contains the hands-on lessons. Each run starts a fresh browser worker using the bundled [Pyodide 0.27.7 runtime](https://github.com/pyodide/pyodide/releases/tag/0.27.7). See the [runtime licence](vendor/pyodide/LICENSE) and [Inter font licence](Inter-LICENSE.txt).

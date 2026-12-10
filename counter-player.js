@@ -30,9 +30,9 @@ function enterDeskPart() {
 }
 function exampleMoments(p) {
   const fn = p.example.functionName;
-  return p.example.events.map(([line, count]) => ({
+  return p.example.events.map(([line, count, values]) => ({
     line, output:p.expected.slice(0, count),
-    memory:fn ? {[fn]:{$type:"function",value:fn+"()"}} : {}
+    memory:values ?? (fn ? {[fn]:{$type:"function",value:fn+"()"}} : {})
   }));
 }
 function resultMoments(result) {
@@ -49,7 +49,14 @@ function codeLines(code, active) {
   return code.split("\n").map((line, i) => '<div class="code-line '+(active === i+1 ? 'current' : '')+'"><em>'+ (i+1) +'</em><code>'+highlight(line)+'</code></div>').join("");
 }
 function errorHelp(error) {
-  if (error.name === "IndentationError") return "Check the spaces at the start of this line. Inside a function, move the instruction four spaces to the right.";
+  if (error.name === "TabError") return "This block mixes tabs and spaces. Use spaces at the start of each line and line up instructions in the same block.";
+  if (error.name === "IndentationError") {
+    if (error.message.includes("unexpected indent")) return "This line starts too far to the right. Move it left to line up with the other instructions at this level.";
+    if (error.message.includes("expected an indented block")) return "The line ending in a colon needs a body. Start the first instruction inside it four spaces further to the right.";
+    return "Line up this instruction with the start of a line in the block it belongs to. Check for a mix of tabs and spaces.";
+  }
+  if (error.name === "SyntaxError" && /U\+00A0|U\+202F/.test(error.message)) return "There is a special space on this line. Delete it and type an ordinary space with the space bar.";
+  if (error.name === "SyntaxError" && /U\+201[89CD]/i.test(error.message)) return "Use straight quotation marks around the words. Your keyboard has entered a curved quotation mark.";
   if (error.name === "SyntaxError" && /string/.test(error.message)) return "Check the quotation marks. The words need an opening quote and a matching closing quote.";
   if (error.name === "SyntaxError") return "Check the brackets, quotation marks and colon on this line and the line just before it.";
   if (error.name === "NameError") return "Check the spelling. Python must know a name before you use it.";
@@ -69,12 +76,13 @@ function feedback(result, p) {
     return e.name + (e.line ? " on line "+e.line : "") + ": " + e.message + "\n" + errorHelp(e);
   }
   if (!result.output.length) return p.example.functionName ? "Your code ran without printing. Did you call the function with ()?" : "Your code ran without printing. Try a print() line.";
-  if (!matchesOrder(result,p)) return "Your code ran. Compare your board with the order slip. Check the words, their order and the number of lines.";
+  if (!matchesOrder(result,p)) return "Your code ran. Compare your printed output with the order slip. Check the words, their order and the number of lines.";
   if (!usesFunction(result,p)) return "The board looks right. Now put the print line inside a function and call the same function twice.";
   return "That matches the order slip. You can change your code and run it again.";
 }
 function renderDesk() {
   const p = exercise(), key = exerciseKey(), demo = deskView === "example";
+  const isTicket = current().id === "first-ticket";
   const result = deskResults.get(key);
   const moments = activeMoments();
   if (deskKey !== key) {
@@ -103,10 +111,12 @@ function renderDesk() {
   $("editor").placeholder = "Type your Python here";
   $("run-code").disabled=Boolean(worker);
   $("stop-code").hidden=!worker;
-  $("run-feedback").textContent=demo ? "" : runningMessage || feedback(result,p);
+  const spacingNote=result?.marginAdjusted ? "\nThe editor ignored extra spaces at the start of simple lines for this run." : "";
+  $("run-feedback").textContent=demo ? "" : runningMessage || feedback(result,p)+spacingNote;
   $("run-feedback").classList.toggle("has-error",Boolean(!demo && result?.error));
   $("error-line").hidden=demo || !result?.error?.line;
   $("view-board").hidden=demo || !result;
+  $("view-board").textContent=isTicket ? "View my ticket ↓" : "View my board ↓";
   $("demo-code").innerHTML=demo ? codeLines(p.example.code,moment?.line) : "";
   $("trace-controls").hidden=moments.length<2;
   $("trace-position").textContent="Moment "+(momentIndex+1)+" of "+moments.length+" · line "+(moment?.line || 1);
@@ -115,13 +125,14 @@ function renderDesk() {
   $("line-back").disabled=momentIndex===0;
   $("line-next").disabled=momentIndex>=moments.length-1;
   $("source-title").textContent="Order slip";
-  $("source-data").innerHTML='<p class="counter-note">'+esc(p.counter)+'</p><small class="slip-label">Wanted on the board</small>'+p.expected.map((v,i)=>'<div class="slip-line"><b>'+number(i+1)+'</b>'+esc(v)+'</div>').join("");
+  $("source-data").innerHTML='<p class="counter-note">'+esc(p.counter)+'</p><small class="slip-label">'+(isTicket?"Wanted on the ticket":"Wanted on the board")+'</small>'+p.expected.map((v,i)=>'<div class="slip-line"><b>'+number(i+1)+'</b>'+esc(v)+'</div>').join("");
   const memory = moment?.memory || {};
   $("state").innerHTML=Object.entries(memory).map(([name,value])=>'<div class="state-record"><div class="state-key"><span>'+esc(name)+'</span><small>'+esc(type(value))+'</small></div><code class="state-value">'+esc(python(value))+'</code></div>').join("")+'<div class="state-record"><div class="state-key">Lines printed</div><code class="state-value">'+printed.length+'</code></div>';
   $("state-foot").textContent=error ? "Stopped on line "+(error.line||"—") : moment ? "Python line "+moment.line : "Ready to run";
   const status=error ? "Run stopped" : demo ? "Worked example" : result ? "Your run" : "Before your run";
   const board=printed.length ? printed : [p.before];
-  $("app-body").innerHTML='<div class="app-body-inner changed"><div class="menu-board"><div class="board-top">At the counter</div>'+board.map(v=>'<p class="message">'+esc(v)+'</p>').join("")+'</div><div class="app-status">'+icon(error?"signal":"cup")+esc(status)+'</div></div>';
+  const paper = isTicket ? '<div class="ticket-paper"><div class="ticket-head">Fern Café · Takeaway</div>' : '<div class="menu-board"><div class="board-top">At the counter</div>';
+  $("app-body").innerHTML='<div class="app-body-inner changed">'+paper+board.map(v=>'<p class="message">'+esc(v)+'</p>').join("")+'</div><div class="app-status">'+icon(error?"signal":"cup")+esc(status)+'</div></div>';
   $("output").textContent=[...printed,...(error?[error.name+": "+error.message]:[])].join("\n") || (moment?"No text printed":"Ready for your code");
   $("output").classList.toggle("empty",!printed.length && !error);
   $("scene-context").innerHTML=icon("signal")+esc(moment ? "Line "+moment.line+" · "+printed.length+" printed" : "Counter open · ready for your code");
@@ -135,7 +146,7 @@ function runMyCode() {
   if (location.protocol==="file:") {runningMessage="Open this course on localhost to run Python. The worked examples also open from a file.";renderDesk();return;}
   runningMessage="Opening Python…";
   const fail=message=>{cancelRun();runningMessage=message;renderDesk()};
-  try {worker=new Worker("counter-worker.mjs",{type:"module"})}
+  try {worker=new Worker("counter-worker.mjs?v=2",{type:"module"})}
   catch {fail("Python could not start in this browser. Try opening the local preview in a recent browser.");return;}
   const thisRun=worker;
   worker.onmessage=({data})=>{

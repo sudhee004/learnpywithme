@@ -1,17 +1,18 @@
 // Every frame is a reversible snapshot. The preview reads the named Python values.
-const chapters = ["Python foundations", "Decisions and loops", "Working with data", "Functions and modules", "Files and objects", "Advanced Python"];
+const chapters = [
+  {title:"Python foundations", first:"hello-python"},
+  {title:"Decisions and loops", first:"comparisons"},
+  {title:"Working with data", first:"lists"},
+  {title:"Functions and modules", first:"functions"},
+  {title:"Files and objects", first:"files"},
+  {title:"Advanced Python", first:"comprehensions"}
+];
 const f = (line, title, detail, row, memory, print) => ({line, title, detail, row, memory, print});
 const l = (id,title,description,code,source,rows,app,fields,frames) => ({id,title,description,code,source,rows,app,fields,frames});
 const menu = [["Flat white","$4"],["Iced latte","$5"],["Matcha","$6"]];
 const lessons = [
 openingSign,
-l("first-ticket","Your first café ticket","Follow a drink from the café menu to a printed order ticket, one line of Python at a time.",
-['drink = "Flat white"','price = 4','ticket = f"{drink} · \u0024{price}"','print(ticket)'],
-"Drink menu",menu,"Order ticket",[["Drink","drink"],["Price","price","money"],["Ticket line","ticket"]],[
-f(1,"Choose a drink","A program is a set of instructions. This first line gives the name ~drink~ to the text ~\"Flat white\"~. Find it in memory, then look at the drink on the ticket.",0,{drink:"Flat white"}),
-f(2,"Set the price","The equals sign stores a value under a name. Python now remembers the whole number ~4~ as ~price~. The ticket preview formats it as dollars.",0,{drink:"Flat white",price:4}),
-f(3,"Build the ticket","The ~f~ before the quotes lets Python insert values between braces. The drink and price become one piece of text called ~ticket~.",0,{drink:"Flat white",price:4,ticket:"Flat white · $4"}),
-f(4,"Print the order","Python runs instructions from top to bottom. ~print(ticket)~ sends the finished text to the console. The café preview shows the printed order.",0,{drink:"Flat white",price:4,ticket:"Flat white · $4"},"Flat white · $4")]),
+firstTicket,
 l("variables","Changing a variable","Switch a customer’s drink and watch the same name point to a new choice.",
 ['drink = "Matcha"','drink = "Iced latte"','print(drink)'],"Drink menu",menu,"Drink selection",[["Selected drink","drink"]],[
 f(1,"Pick matcha","Quotes mark the beginning and end of text. A variable gives that text a name that your program can use.",2,{drink:"Matcha"}),

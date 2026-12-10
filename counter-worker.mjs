@@ -5,7 +5,7 @@ self.onmessage = async ({data: source}) => {
     const base = new URL("./vendor/pyodide/", import.meta.url).href;
     const [python, runner] = await Promise.all([
       loadPyodide({indexURL: base}),
-      fetch(new URL("./counter-runner.py", import.meta.url)).then(response => {
+      fetch(new URL("./counter-runner.py", import.meta.url), {cache:"no-cache"}).then(response => {
         if (!response.ok) throw new Error("Lesson runner unavailable");
         return response.text();
       })

@@ -1,4 +1,5 @@
 """Run a learner's program and collect the lines, values and text the café can display."""
+import ast
 import contextlib
 import io
 import json
@@ -13,11 +14,33 @@ class BoardOutput(io.StringIO):
         return super().write(value)
 
 
+def compile_counter(source):
+    try:
+        return compile(source, "counter.py", "exec"), False
+    except IndentationError as exc:
+        if exc.msg != "unexpected indent":
+            raise
+        # A phone can leave a margin on an otherwise independent instruction.
+        # Only adjust single-line statements. Blocks and multiline text keep their whitespace.
+        flush_left = "\n".join(line.lstrip(" \t") for line in source.split("\n"))
+        try:
+            tree = ast.parse(flush_left, "counter.py")
+        except SyntaxError:
+            tree = None
+        if tree is None or any(
+            stmt.lineno != stmt.end_lineno or not isinstance(stmt, (ast.Assign, ast.Expr))
+            for stmt in tree.body
+        ):
+            raise
+        return compile(tree, "counter.py", "exec"), True
+
+
 def run_counter(source):
     output = BoardOutput()
     trace = []
     calls = {}
     error = None
+    margin_adjusted = False
     namespace = {"__name__": "__main__"}
 
     def capture(frame, event, arg):
@@ -40,7 +63,7 @@ def run_counter(source):
         return capture
 
     try:
-        program = compile(source, "counter.py", "exec")
+        program, margin_adjusted = compile_counter(source)
         with contextlib.redirect_stdout(output):
             sys.settrace(capture)
             try:
@@ -55,7 +78,8 @@ def run_counter(source):
                 line = tb.tb_lineno
             tb = tb.tb_next
         error = {"name":type(exc).__name__, "message":getattr(exc, "msg", str(exc))[:350], "line":line}
-    return {"output":output.getvalue().splitlines(), "error":error, "trace":trace, "calls":calls}
+    return {"output":output.getvalue().splitlines(), "error":error, "trace":trace,
+            "calls":calls, "marginAdjusted":margin_adjusted}
 
 
 json.dumps(run_counter(learner_source), ensure_ascii=False)
