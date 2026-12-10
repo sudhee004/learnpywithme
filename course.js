@@ -4,12 +4,7 @@ const f = (line, title, detail, row, memory, print) => ({line, title, detail, ro
 const l = (id,title,description,code,source,rows,app,fields,frames) => ({id,title,description,code,source,rows,app,fields,frames});
 const menu = [["Flat white","$4"],["Iced latte","$5"],["Matcha","$6"]];
 const lessons = [
-l("hello-python","Hello, Python!","Give Python its first instruction and watch a greeting appear on a café sign.",
-['print("Hello, café!")','print("Today: flat white")','print("Enjoy your visit!")'],"Sign messages",[["Greeting","Hello, café!"],["Special","Today: flat white"],["Sign-off","Enjoy your visit!"]],"Welcome sign",[["Sign lettering","@output"]],[
-f(1,"Meet your first program","A program is a list of instructions for a computer. This one writes a café sign. The first line asks Python to show the words inside the quotes. Choose Start to watch the whole program, or Next step to run one step.",0,{"text to show":"Hello, café!"}),
-f(1,"Show the greeting","The instruction ~print()~ shows text. Python sends the greeting to the console. Our café sign displays that same output so a visitor can read it.",0,{"printed text":"Hello, café!"},"Hello, café!"),
-f(2,"Add the special","Python moves down to the second line. It prints another message underneath the first. The quotation marks tell Python where the text starts and ends.",1,{"printed text":"Today: flat white"},"Today: flat white"),
-f(3,"Finish the sign","The last instruction adds the sign-off. Python has reached the end of this program. Step back to see which message each line added.",2,{"printed text":"Enjoy your visit!"},"Enjoy your visit!")]),
+openingSign,
 l("first-ticket","Your first café ticket","Follow a drink from the café menu to a printed order ticket, one line of Python at a time.",
 ['drink = "Flat white"','price = 4','ticket = f"{drink} · \u0024{price}"','print(ticket)'],
 "Drink menu",menu,"Order ticket",[["Drink","drink"],["Price","price","money"],["Ticket line","ticket"]],[
@@ -84,11 +79,7 @@ f(1,"Read the visits","A tuple holds a fixed sequence of items. The same guest c
 f(2,"Keep distinct names","A set stores each distinct value once. It has no positional order, so the names can display in either order.",2,{guests:{$type:"set",value:'{"Bo", "Li"}'}}),
 f(3,"Count the set","The len function returns the number of items. Three visits came from two distinct guests.",2,{guests:{$type:"set",value:'{"Bo", "Li"}'},count:2}),
 f(4,"Report the tally","The counter reads the distinct-guest total.",2,{guests:{$type:"set",value:'{"Bo", "Li"}'},count:2},"2")]),
-l("functions","Defining a function","Package a pickup announcement into a reusable function.",
-['def call_order():','    print("Order ready")','','call_order()'],"Pickup desk",[["Message","Order ready"],["Action","Call order"]],"Pickup board",[["Announcement","@output"]],[
-f(1,"Define the action","The def keyword creates a function, a named group of instructions. Its indented body waits until the function is called.",0,{call_order:{$type:"function",value:"call_order()"}}),
-f(4,"Call the function","The parentheses ask Python to enter the saved instructions. The board is waiting for the message.",1,{call_order:{$type:"function",value:"call_order()"}}),
-f(2,"Announce the order","Execution moves into the indented line. It prints the pickup message, which the board displays.",0,{call_order:{$type:"function",value:"call_order()"}},"Order ready")]),
+pickupFunctions,
 l("returns","Parameters and returns","Give a calculator the number of cups and collect the price it returns.",
 ['def cost(cups):','    return cups * 4','','bill = cost(3)','print(bill)'],"Order details",[["Cups","3"],["Price per cup","$4"]],"Group bill",[["Cups in call","cups"],["Bill total","bill","money"]],[
 f(1,"Name the input","The parameter cups is a placeholder for the value supplied when the function is called.",0,{cost:{$type:"function",value:"cost(cups)"}}),

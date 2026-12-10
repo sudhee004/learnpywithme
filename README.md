@@ -1,18 +1,29 @@
 # Python Learner
 
-Learn Python by watching a small café app respond to code. The free Learn course has 25 lessons across six chapters, from the first print statement to generators, decorators, and asynchronous functions. Each guided step connects the active Python line, watched values, console output, and café preview.
+Learn Python at a neighbourhood café. Follow a line of code and see what changes on the counter or pickup board. The free course has 25 lessons across six chapters. Two lessons have a live editor with five hands-on parts each. The other 23 use guided examples, from a café ticket to generators and asynchronous functions.
 
 ## Run locally
 
-Open `index.html` in a modern browser. The site includes its scripts, styles, and font and works offline. To use a local server with Python 3 installed, run the following from the project directory.
+For the live Python editor, serve the project on localhost. The course bundles its scripts, font and Python runtime, so it can run offline. With Python 3 installed, run the following from the project directory.
 
 ```sh
 python -m http.server 4177 --bind 127.0.0.1
 ```
 
-Open [the local preview](http://localhost:4177/). On Windows, `py` can be used in place of `python`.
+Open [the local course](http://127.0.0.1:4177/) in your browser and keep the server running while you learn. The HTTP address enables the editor to run Python. Opening `index.html` directly lets you read the worked examples. On Windows, you can use `py` in place of `python`.
+
+## Try your first program
+
+1. Open [Hello, Python!](http://127.0.0.1:4177/#hello-python) and select **Your turn**.
+2. Type `print("Good morning!")` in **Your Python code**. Try adding your own name between the quotes.
+3. Choose **Run my code**. Your exact words appear on the **Welcome board** and in **Console output**. On a phone, **View my board** jumps to your result. The **Order slip** shows the target for the exercise.
+4. Try leaving out the closing quote and run it again. Read the Python error, choose **Go to error line**, fix the line, and rerun it. **Hint** offers help for the current exercise.
+
+In [Defining a function](http://127.0.0.1:4177/#functions), write a chai announcement once and call it twice. Try leaving off the brackets, repair an indentation error, then write your own lemon tea announcement. Each part saves your draft in this browser. A part counts as solved when your run meets its exercise goal.
 
 ## Lesson controls
+
+Choose **Worked example** for a guided version. **Start** plays it from the beginning. After running your own code, use the execution arrows to see which line ran and what the board showed at that moment.
 
 | Control | What it does |
 | --- | --- |
@@ -28,4 +39,4 @@ Use the left and right arrow keys to step through a lesson, `R` to restart playb
 
 ## Project files
 
-`course.js` contains the Python examples and their guided execution traces. `app.js` renders them in the browser. `index.html` and `style.css` define the workspace. The bundled Inter font is distributed under the terms in [Inter-LICENSE.txt](Inter-LICENSE.txt).
+`course.js` lists the lessons. `counter-lessons.js` contains the two hands-on lessons. Each run starts a fresh browser worker using the bundled [Pyodide 0.27.7 runtime](https://github.com/pyodide/pyodide/releases/tag/0.27.7). See the [runtime licence](vendor/pyodide/LICENSE) and [Inter font licence](Inter-LICENSE.txt).

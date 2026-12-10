@@ -8,7 +8,10 @@
   <title>Python Learner</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="counter.css">
+  <script defer src="counter-lessons.js"></script>
   <script defer src="course.js"></script>
+  <script defer src="counter-player.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -24,6 +27,27 @@
         <div class="canvas-toolbar"><button id="outline" aria-haspopup="dialog"></button><span class="legend"><i></i> Active value</span></div>
         <div class="scene-heading"><p class="eyebrow" id="lesson-number"></p><h1 id="lesson-title" tabindex="-1"></h1><p id="description"></p></div>
         <div class="mobile-line" aria-label="Current Python instruction"><small id="mobile-line-number"></small><code id="mobile-code"></code></div>
+        <section class="workbench" id="workbench" hidden aria-label="Python writing desk">
+          <div class="bench-tabs" role="group" aria-label="Coding view">
+            <button id="write-view" type="button">Your turn</button><button id="example-view" type="button">Worked example</button>
+          </div>
+          <div class="bench-body">
+            <p class="eyebrow" id="part-count"></p><h2 id="task-title"></h2><p id="task-copy"></p>
+            <label id="fault-label" hidden>Try a mistake <select id="fault"><option>Missing call</option><option>Missing indent</option></select></label>
+            <div id="write-area">
+              <label for="editor">Your Python code</label>
+              <textarea id="editor" rows="5" maxlength="12000" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-describedby="task-copy"></textarea>
+              <div class="bench-actions"><button id="run-code" type="button">Run my code</button><button id="stop-code" type="button" hidden>Stop run</button><button id="show-hint" type="button" aria-expanded="false" aria-controls="coding-hint">Hint</button></div>
+              <p id="coding-hint" class="hint-copy" hidden></p>
+            </div>
+            <div id="demo-code" class="code-scroll" hidden aria-label="Worked example code"></div>
+            <div id="run-feedback" role="status" aria-live="polite"></div>
+            <button type="button" id="error-line" hidden>Go to error line</button>
+            <button type="button" id="view-board" hidden>View my board ↓</button>
+            <div class="trace-controls" id="trace-controls" hidden><button type="button" id="line-back" aria-label="Previous execution moment">←</button><span id="trace-position"></span><button type="button" id="line-next" aria-label="Next execution moment">→</button></div>
+            <pre id="typed-line" hidden aria-label="Active line of your program"></pre>
+          </div>
+        </section>
         <div class="scene-viewport" id="scene-viewport" role="region" aria-label="Lesson diagram" tabindex="0">
         <div class="scene" id="scene">
           <section class="lane source-lane"><h2><span>01</span> Input data</h2><div class="panel source-panel"><div class="panel-title"><i id="data-icon"></i><h3 id="source-title"></h3></div><div id="source-data"></div></div></section>

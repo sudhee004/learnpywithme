@@ -189,9 +189,11 @@ $("chapters").onclick=e=>{const link=e.target.closest("a");if(link){$("library")
 function shownOutput(item){return item.frames.slice(0,step+1).filter(s=>s.print!==undefined).map(s=>s.print)}
 function lessonFrame(){
   const item=current(), chapter=chapterIndex(lessonIndex);
+  document.body.classList.toggle("writing-lesson",Boolean(item.practice));
+  $("workbench").hidden=!item.practice;
   document.title=item.title+" · Python Learner";$("lesson-title").textContent=item.title;$("description").textContent=item.description;
   $("lesson-number").textContent="Lesson "+number(lessonIndex+1)+" / "+number(lessons.length)+"  ·  "+chapters[chapter];
-  $("outline").innerHTML=icon("list")+'Course outline '+icon("down");$("level").textContent=level(lessonIndex);
+  $("outline").innerHTML=icon("list")+'Course outline '+icon("down");$("level").textContent=item.practice?"Beginner":level(lessonIndex);
   $("source-title").textContent=item.source;$("app-title").textContent=item.app;$("address").textContent="fern.cafe / "+item.app.toLowerCase().replaceAll(" ","-");
   $("filename").textContent=item.id.replaceAll("-","_")+".py";
   $("steps").innerHTML=item.frames.map((f,i)=>'<button data-step="'+i+'"><b>'+number(i+1)+'</b>'+esc(f.title)+'</button>').join("");
@@ -226,23 +228,29 @@ function appScene(item,frame,output){
 }
 function row(label,value){return '<div class="app-row"><span>'+esc(label)+'</span><span class="field-value">'+esc(value)+'</span></div>'}
 function render(animated,previous){
-  const item=current(),frame=item.frames[step],output=shownOutput(item),last=step===item.frames.length-1;
-  sourceScene(item,frame);memoryScene(frame,previous);appScene(item,frame,output);
-  $("code").innerHTML=item.code.map((line,i)=>'<div class="code-line '+(i+1===frame.line?"current":"")+'" '+(i+1===frame.line?'aria-label="Active line '+frame.line+'"':'')+'><em>'+String(i+1)+'</em><code>'+highlight(line)+'</code></div>').join("");
-  $("output").textContent=output.length?output.join("\n"):"Waiting for print()";$("output").classList.toggle("empty",!output.length);
-  $("mobile-line-number").textContent="Line "+frame.line;$("mobile-code").innerHTML=highlight(item.code[frame.line-1].trimStart());
+  const item=current(),frame=item.frames[step],last=step===item.frames.length-1;
+  if(item.practice){
+    renderDesk();
+  }else{
+    const output=shownOutput(item);
+    sourceScene(item,frame);memoryScene(frame,previous);appScene(item,frame,output);
+    $("code").innerHTML=item.code.map((line,i)=>'<div class="code-line '+(i+1===frame.line?"current":"")+'" '+(i+1===frame.line?'aria-label="Active line '+frame.line+'"':'')+'><em>'+String(i+1)+'</em><code>'+highlight(line)+'</code></div>').join("");
+    $("output").textContent=output.length?output.join("\n"):"Waiting for print()";$("output").classList.toggle("empty",!output.length);
+    $("mobile-line-number").textContent="Line "+frame.line;$("mobile-code").innerHTML=highlight(item.code[frame.line-1].trimStart());
+    $("scene-context").innerHTML=icon("signal")+"Line "+frame.line+" of "+item.code.length+" · "+(output.length===0?"No output yet":output.length+" printed line"+(output.length===1?"":"s"));
+  }
   $("step-num").textContent="Step "+number(step+1)+" / "+number(item.frames.length);$("step-title").textContent=frame.title;$("detail").innerHTML=rich(frame.detail);
   $("meter").innerHTML=item.frames.map((_,i)=>'<i class="'+(i<=step?"passed":"")+'"></i>').join("");
-  $("back").disabled=step===0;$("next").innerHTML=(last?(lessonIndex===lessons.length-1?"Finish lesson":"Next lesson"):"Next step")+icon(last&&lessonIndex===lessons.length-1?"check":"right");
+  $("back").disabled=step===0;$("next").innerHTML=(last?(lessonIndex===lessons.length-1?"Finish lesson":"Next lesson"):item.practice?"Next: "+esc(item.frames[step+1].title):"Next step")+icon(last&&lessonIndex===lessons.length-1?"check":"right");
   [...$("steps").children].forEach((el,i)=>{if(i===step)el.setAttribute("aria-current","step");else el.removeAttribute("aria-current")});
   const active=$("steps").children[step],strip=$("steps");if(active.offsetLeft-strip.offsetLeft<strip.scrollLeft||active.offsetLeft-strip.offsetLeft+active.offsetWidth>strip.scrollLeft+strip.clientWidth)strip.scrollLeft=active.offsetLeft-strip.offsetLeft-6;
-  $("scene-context").innerHTML=icon("signal")+"Line "+frame.line+" of "+item.code.length+" · "+(output.length===0?"No output yet":output.length+" printed line"+(output.length===1?"":"s"));
   if(animated){$("scene").classList.remove("moving");void $("scene").offsetWidth;$("scene").classList.add("moving")}
-  $("announce").textContent=item.title+". Step "+(step+1)+". "+frame.title+". Line "+frame.line+". "+(frame.print===undefined?"":"Output: "+frame.print);
+  $("announce").textContent=item.title+". Step "+(step+1)+". "+frame.title+"."+(frame.line?" Line "+frame.line+".":"")+(frame.print===undefined?"":" Output: "+frame.print);
   updateMobile();
 }
 function showStep(n){
   const previous = current().frames[step];
+  if(current().practice) enterDeskPart();
   $("scene").dataset.direction = n < step ? "back" : "forward";
   step = n;
   render(true, previous);
@@ -265,6 +273,12 @@ function scheduleStep(){
   playbackTimer = window.setTimeout(() => {
     playbackTimer = null;
     remainingStepMs = STEP_INTERVAL_MS;
+    if (current().practice && deskView==="example" && momentIndex < activeMoments().length-1) {
+      momentIndex++;
+      renderDesk();
+      scheduleStep();
+      return;
+    }
     if (step < current().frames.length - 1) {
       showStep(step + 1);
       scheduleStep();
@@ -297,6 +311,7 @@ $("speed").onchange = () => {
 };
 function startFromBeginning(){
   stopClock();
+  if(current().practice) deskView="example";
   remainingStepMs = STEP_INTERVAL_MS;
   showStep(0);
   setPlayback("playing");
@@ -340,6 +355,7 @@ function updateMobile(){
   dock.lastElementChild.innerHTML=$("next").innerHTML;$("mobile-explanation").innerHTML="<strong>"+esc(current().frames[step].title)+"</strong><p>"+rich(current().frames[step].detail)+"</p>";
 }
 function route(){
+  enterDeskPart();deskView="write";
   const index=lessons.findIndex(l=>"#"+l.id===location.hash);lessonIndex=Math.max(0,index);step=0;lessonFrame();render(false);window.scrollTo(0,0);
   setPlayback("ready");
 }
@@ -353,4 +369,5 @@ document.addEventListener("keydown",e=>{
   if(e.key==="ArrowRight"){e.preventDefault();move(step+1)}
   if(e.key.toLowerCase()==="r" && !e.repeat){e.preventDefault();startFromBeginning()}
 });
+initDesk();
 route();

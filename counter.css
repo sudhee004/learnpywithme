@@ -1,0 +1,72 @@
+/* The two writing lessons put the editor and the counter on the same work surface. */
+.workbench[hidden], .workbench [hidden] {display:none}
+.writing-lesson .mobile-line,.writing-lesson .rail .inspector {display:none}
+.writing-lesson .canvas {display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);grid-template-rows:auto auto 1fr auto;align-content:start;column-gap:18px;padding-inline:clamp(14px,1.6vw,30px)}
+.writing-lesson .canvas-toolbar,.writing-lesson .scene-heading,.writing-lesson .scene-foot {grid-column:1/-1;padding-inline:0}
+.writing-lesson .scene-heading {margin:22px 0 18px}
+.writing-lesson .scene-heading h1 {font-size:clamp(1.8rem,2.7vw,3.2rem)}
+.writing-lesson .scene-viewport {align-self:start;margin:0}
+.writing-lesson .scene {grid-template-columns:1.15fr 1fr;gap:12px;padding:0 3px 10px 0}
+.writing-lesson .scene .lane:before,.writing-lesson .scene .lane:after,.writing-lesson .packet {display:none}
+.writing-lesson .lane>h2 {margin-bottom:6px;font-size:.63rem}
+.writing-lesson .preview-lane {grid-column:1/-1}
+.writing-lesson .panel-title {padding:7px;gap:5px}
+.writing-lesson .panel-title i {width:22px;height:22px}
+.writing-lesson .panel-title h3 {font-size:.77rem}
+.writing-lesson .app-window {display:grid;grid-template-columns:minmax(95px,.62fr) minmax(0,1fr)}
+.writing-lesson .address {grid-column:1/-1}
+.writing-lesson .app-banner {padding:14px 8px 75px;align-items:flex-start}
+.writing-lesson .app-banner h3 {font-size:1.3rem}
+.writing-lesson .app-banner canvas {width:min(98%,105px);bottom:0}
+.writing-lesson .menu-board {min-height:84px}
+.writing-lesson .menu-board .message {font-size:1rem;overflow-wrap:anywhere}
+.writing-lesson .app-body-inner {padding:8px}
+.counter-note,.slip-line {overflow-wrap:anywhere}
+.counter-note {font-size:.8rem;line-height:1.45;margin:2px 0 10px}
+.slip-label {display:block;font-size:.67rem;color:var(--muted);margin-bottom:4px}
+.slip-line {border-top:1px dashed var(--line);padding:4px 0;font-size:.74rem}
+.slip-line b {font:500 .64rem var(--mono);margin-right:6px;color:var(--subtle)}
+.workbench {align-self:start;min-width:0;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.bench-tabs {display:flex;gap:3px;padding:5px;background:var(--inset);border-bottom:1px solid var(--subline)}
+.workbench button,.workbench select {font:600 .8rem/1.3 Inter,system-ui,sans-serif;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px 10px;background:var(--panel)}
+.bench-tabs button {background:transparent;border-color:transparent;color:var(--muted)}
+.bench-tabs button[aria-pressed=true] {background:var(--active);color:var(--accent);border-color:var(--line)}
+.bench-body {padding:clamp(12px,1.25vw,21px)}
+.bench-body h2 {margin:5px 0;font-size:clamp(1.15rem,1.6vw,1.65rem);letter-spacing:-.035em;line-height:1.2}
+#task-copy,.hint-copy,#run-feedback {font-size:.84rem;line-height:1.55;color:var(--muted)}
+#task-copy {margin-bottom:12px}
+.workbench label {display:block;margin:8px 0 4px;font-size:.77rem;font-weight:650}
+#editor {display:block;width:100%;min-height:115px;resize:vertical;padding:10px 12px;background:var(--inset);color:var(--text);border:1px solid var(--line);border-radius:7px;font:.91rem/1.65 var(--mono);tab-size:4}
+#editor::placeholder {color:var(--subtle)}
+.bench-actions,.trace-controls {display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-top:9px}
+#run-code {background:var(--coral);border-color:var(--coral);color:#30231d}
+#demo-code {border:1px solid var(--line);border-radius:7px}
+#demo-code .code-line {font-size:.86rem}
+#run-feedback:empty {display:none}
+#run-feedback,.hint-copy {margin-top:9px;white-space:pre-line;overflow-wrap:anywhere}
+#run-feedback {color:var(--green)}
+#run-feedback.has-error {color:var(--accent)}
+.trace-controls {font:.69rem/1.4 var(--mono);color:var(--muted)}
+.trace-controls button:disabled {opacity:.5}
+#typed-line {margin-top:6px;padding:6px 8px;border-left:2px solid var(--coral);color:var(--text);background:var(--inset);font:.75rem/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.writing-lesson .scene-foot {margin-top:12px}
+.workspace-full .writing-lesson .board {height:auto;min-height:calc(100dvh - 32px)}
+@media(min-width:921px) and (max-width:1150px) {
+  .writing-lesson .layout {grid-template-columns:minmax(0,1fr) 230px}
+  .writing-lesson .canvas {column-gap:10px}
+}
+@media(min-width:621px) and (max-width:920px){
+  .writing-lesson .rail {grid-template-columns:1.25fr 1fr}
+  .writing-lesson .scene-actions {margin-left:auto}
+}
+@media(max-width:680px){
+  .writing-lesson .canvas {display:flex;gap:0;padding-inline:12px}
+  .writing-lesson .scene-heading {margin:16px 0 12px}
+  .writing-lesson .scene-heading>p:last-child {font-size:.82rem}
+  .writing-lesson .scene-viewport,.workbench {width:100%}
+  .writing-lesson .scene-viewport {margin-top:15px}
+  .writing-lesson .bench-body {padding:12px}
+  .writing-lesson .mobile-next {max-width:39vw;font-size:.69rem;line-height:1.2}
+  .workbench button {min-height:36px}
+  #editor {font-size:16px}
+}
