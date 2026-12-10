@@ -2,7 +2,7 @@
 const chapters = [
   {title:"Python foundations", first:"hello-python"},
   {title:"Decisions and loops", first:"comparisons"},
-  {title:"Working with data", first:"lists"},
+  {title:"More on collections", first:"slices"},
   {title:"Functions and modules", first:"functions"},
   {title:"Files and objects", first:"files"},
   {title:"Advanced Python", first:"comprehensions"}
@@ -30,6 +30,10 @@ f(1,"Read the name","A string is a piece of text. The order form supplies a lowe
 f(2,"Capitalize the name","The dot selects a string operation. ~title()~ returns a new string with an initial capital, and the assignment saves it.",0,{name:"Mina"}),
 f(3,"Fill in the label","In a formatted string the braces insert the value of ~name~ into the surrounding text.",1,{name:"Mina",label:"For Mina"}),
 f(4,"Print the label","The complete label is one string, including the space between its words.",1,{name:"Mina",label:"For Mina"},"For Mina")]),
+listOrders,
+tupleCombos,
+stockDictionary,
+guestSets,
 l("comparisons","Checking availability","Compare a request with the cups available at the counter.",
 ['cups = 3','fits = cups >= 2','print(fits)'],"Counter stock",[["Cups available","3"],["Party size","2"]],"Booking check",[["Available cups","cups"],["Party fits","fits"]],[
 f(1,"Count the cups","Store the number of cups that are ready for customers.",0,{cups:3}),
@@ -56,30 +60,12 @@ f(2,"Check the target","A while loop tests its condition before each pass. Zero 
 f(3,"Add one cup","The indented instruction increases the count by one.",1,{cups:1}),
 f(3,"Fill the second spot","The next check also passes. Adding one again brings the count to two.",1,{cups:2}),
 f(4,"Stop refilling","Two is no longer less than two. Python exits the loop and reports the tray count.",1,{cups:2},"2")]),
-l("lists","Managing a queue","Add a drink to an ordered list, then call the first one.",
-['queue = ["Mocha"]','queue.append("Chai")','first = queue[0]','print(first)'],"Incoming orders",[["Order A","Mocha"],["Order B","Chai"]],"Pickup queue",[["In line","queue"],["Call next","first"]],[
-f(1,"Open the queue","A list keeps items in order. This one starts with a single drink.",0,{queue:["Mocha"]}),
-f(2,"Append a drink","The append method adds Chai to the end of the same list.",1,{queue:["Mocha","Chai"]}),
-f(3,"Find the first drink","Positions in a Python list start at zero. Index zero reads the first drink without removing it.",0,{queue:["Mocha","Chai"],first:"Mocha"}),
-f(4,"Call the order","The console prints the drink selected from the front of the queue.",0,{queue:["Mocha","Chai"],first:"Mocha"},"Mocha")]),
-l("dictionaries","Looking up stock","Store ingredient counts under names and update a single entry.",
-['stock = {"oat": 2, "soy": 4}','stock["oat"] += 3','oat = stock["oat"]','print(oat)'],"Milk delivery",[["Oat milk","2 cartons"],["Soy milk","4 cartons"],["Oat delivery","+3"]],"Stock shelf",[["Cartons","stock"],["Oat available","oat"]],[
-f(1,"Label each count","A dictionary connects keys to values. Here the text keys oat and soy identify two counts.",-1,{stock:{oat:2,soy:4}}),
-f(2,"Add the delivery","Square brackets select the entry for oat. Only that count increases.",2,{stock:{oat:5,soy:4}}),
-f(3,"Read the oat stock","Using the key retrieves the value directly. The new name oat now holds an integer.",0,{stock:{oat:5,soy:4},oat:5}),
-f(4,"Report the count","The report prints the count for the requested ingredient.",0,{stock:{oat:5,soy:4},oat:5},"5")]),
 l("slices","Slicing a list","Choose the next two tickets from an ordered list of orders.",
 ['orders = ["A", "B", "C"]','batch = orders[:2]','last = orders[-1]','print(batch)'],"Order queue",[["Position 0","A"],["Position 1","B"],["Position 2","C"]],"Prep batch",[["Queue","orders"],["Prepare now","batch"],["Last order","last"]],[
 f(1,"Read the queue","The three positions are numbered 0, 1, and 2.",-1,{orders:["A","B","C"]}),
 f(2,"Take two items","A slice with no start begins at zero. It stops just before position 2 and creates a new list.",1,{orders:["A","B","C"],batch:["A","B"]}),
 f(3,"Look from the end","A negative index counts backward. Minus one selects the final order.",2,{orders:["A","B","C"],batch:["A","B"],last:"C"}),
 f(4,"Print the batch","Printing a list displays brackets and a representation of each item.",1,{orders:["A","B","C"],batch:["A","B"],last:"C"},"['A', 'B']")]),
-l("sets","Counting distinct guests","Use a set to avoid counting the same name twice.",
-['visits = ("Bo", "Li", "Bo")','guests = set(visits)','count = len(guests)','print(count)'],"Visit log",[["Visit 1","Bo"],["Visit 2","Li"],["Visit 3","Bo"]],"Visitor tally",[["Visitors","guests"],["Distinct guests","count"]],[
-f(1,"Read the visits","A tuple holds a fixed sequence of items. The same guest can appear more than once.",-1,{visits:{$type:"tuple",value:'("Bo", "Li", "Bo")'}}),
-f(2,"Keep distinct names","A set stores each distinct value once. It has no positional order, so the names can display in either order.",2,{guests:{$type:"set",value:'{"Bo", "Li"}'}}),
-f(3,"Count the set","The len function returns the number of items. Three visits came from two distinct guests.",2,{guests:{$type:"set",value:'{"Bo", "Li"}'},count:2}),
-f(4,"Report the tally","The counter reads the distinct-guest total.",2,{guests:{$type:"set",value:'{"Bo", "Li"}'},count:2},"2")]),
 pickupFunctions,
 l("returns","Parameters and returns","Give a calculator the number of cups and collect the price it returns.",
 ['def cost(cups):','    return cups * 4','','bill = cost(3)','print(bill)'],"Order details",[["Cups","3"],["Price per cup","$4"]],"Group bill",[["Cups in call","cups"],["Bill total","bill","money"]],[

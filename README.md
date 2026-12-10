@@ -1,6 +1,6 @@
 # Python Learner
 
-Learn Python at a neighbourhood café. Follow a line of code and see what changes on the counter or pickup board. The free course has 25 lessons across six chapters. Three lessons have a live editor with five hands-on parts each. The other 22 use guided examples. Use the chapter and lesson numbers to find your place in the course outline or search for a number such as `1.2`.
+Learn Python at a neighbourhood café. Follow a line of code and see what changes on the counter or pickup board. The free course has 26 lessons across six chapters. Three lessons have a live editor with five hands-on parts each. The other 23 use guided examples. Use the chapter and lesson numbers to find your place in the course outline or search for a number such as `1.2`.
 
 ## Run locally
 
@@ -25,9 +25,20 @@ In [1.2 Your first chai ticket](http://127.0.0.1:4177/#first-ticket), put a drin
 
 In [4.1 Defining a function](http://127.0.0.1:4177/#functions), write a chai announcement once and call it twice. Try leaving off the brackets, repair an indentation error, then write your own lemon tea announcement. Each part saves your draft in this browser. A part counts as solved when your run meets its exercise goal.
 
+## Collections in Python foundations
+
+Each collection lesson starts with a definition and uses five read-only worked examples. Choose an example on the timeline to inspect it. Use **Next line** and **Previous line** to follow one instruction at a time. Press **Start** to play the whole lesson and see the highlighted code, stored values, and café display change together.
+
+| Lesson | What the examples show |
+| --- | --- |
+| [1.6 Lists](http://127.0.0.1:4177/#lists) | Keep drinks in order, add a second chai, and change an item in the queue. |
+| [1.7 Tuples](http://127.0.0.1:4177/#tuples) | Keep a snack and drink together, unpack the pair, and make a new combo when an order changes. |
+| [1.8 Dictionaries](http://127.0.0.1:4177/#dictionaries) | Find the count under a milk name, record a delivery, and handle a missing key. |
+| [1.9 Sets](http://127.0.0.1:4177/#sets) | Record each guest once, check whether a card number is present, and combine the guests from two shifts. |
+
 ## Lesson controls
 
-Choose **Worked example** for a guided version. **Start** plays it from the beginning. After running your own code, use the execution arrows to see which line ran and what the board showed at that moment.
+**Start** plays the prepared walkthrough from the beginning. In an editable lesson, choose **Worked example** to explore that walkthrough or **Your turn** to write Python. **Run my code** executes the text in the editor. After a run, use the execution arrows to see which line ran and what the board showed at that moment.
 
 | Control | What it does |
 | --- | --- |
@@ -43,4 +54,4 @@ Use the left and right arrow keys to step through a lesson, `R` to restart playb
 
 ## Project files
 
-`course.js` lists the chapters and lessons. `counter-lessons.js` contains the hands-on lessons. Each run starts a fresh browser worker using the bundled [Pyodide 0.27.7 runtime](https://github.com/pyodide/pyodide/releases/tag/0.27.7). See the [runtime licence](vendor/pyodide/LICENSE) and [Inter font licence](Inter-LICENSE.txt).
+`course.js` lists the chapters and lessons. `counter-lessons.js` contains the editable lessons. `collection-lessons.js` defines the shared walkthrough format and the tuple examples. The list, dictionary and set examples each have their own lesson file. Choosing **Run my code** starts a fresh browser worker using the bundled [Pyodide 0.27.7 runtime](https://github.com/pyodide/pyodide/releases/tag/0.27.7). See the [runtime licence](vendor/pyodide/LICENSE) and [Inter font licence](Inter-LICENSE.txt).

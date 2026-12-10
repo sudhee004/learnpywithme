@@ -197,8 +197,9 @@ $("chapters").onclick=e=>{
 function shownOutput(item){return item.frames.slice(0,step+1).filter(s=>s.print!==undefined).map(s=>s.print)}
 function lessonFrame(){
   const item=current(), chapter=chapterIndex(lessonIndex);
-  document.body.classList.toggle("writing-lesson",Boolean(item.practice));
+  document.body.classList.toggle("desk-lesson",Boolean(item.practice || item.examples));
   $("workbench").hidden=!item.practice;
+  $("collection-bench").hidden=!item.examples;
   document.title=item.title+" · Python Learner";$("lesson-title").textContent=item.title;$("description").textContent=item.description;
   $("lesson-number").textContent="Lesson "+lessonNumber(lessonIndex)+"  ·  "+chapters[chapter].title;
   $("outline").innerHTML=icon("list")+'Course outline '+icon("down");$("level").textContent=item.practice?"Beginner":level(lessonIndex);
@@ -239,6 +240,10 @@ function render(animated,previous){
   const item=current(),frame=item.frames[step],last=step===item.frames.length-1;
   if(item.practice){
     renderDesk();
+  }else if(item.examples){
+    $("collection-reading-title").textContent=frame.title;
+    $("collection-reading-detail").textContent=frame.detail;
+    renderCollection(item,frame);
   }else{
     const output=shownOutput(item);
     sourceScene(item,frame);memoryScene(frame,previous);appScene(item,frame,output);
@@ -249,7 +254,7 @@ function render(animated,previous){
   }
   $("step-num").textContent="Step "+number(step+1)+" / "+number(item.frames.length);$("step-title").textContent=frame.title;$("detail").innerHTML=rich(frame.detail);
   $("meter").innerHTML=item.frames.map((_,i)=>'<i class="'+(i<=step?"passed":"")+'"></i>').join("");
-  $("back").disabled=step===0;$("next").innerHTML=(last?(lessonIndex===lessons.length-1?"Finish lesson":"Next lesson"):item.practice?"Next: "+esc(item.frames[step+1].title):"Next step")+icon(last&&lessonIndex===lessons.length-1?"check":"right");
+  $("back").disabled=step===0;$("next").innerHTML=(last?(lessonIndex===lessons.length-1?"Finish lesson":"Next lesson"):(item.practice || item.examples)?"Next: "+esc(item.frames[step+1].title):"Next step")+icon(last&&lessonIndex===lessons.length-1?"check":"right");
   [...$("steps").children].forEach((el,i)=>{if(i===step)el.setAttribute("aria-current","step");else el.removeAttribute("aria-current")});
   const active=$("steps").children[step],strip=$("steps");if(active.offsetLeft-strip.offsetLeft<strip.scrollLeft||active.offsetLeft-strip.offsetLeft+active.offsetWidth>strip.scrollLeft+strip.clientWidth)strip.scrollLeft=active.offsetLeft-strip.offsetLeft-6;
   if(animated){$("scene").classList.remove("moving");void $("scene").offsetWidth;$("scene").classList.add("moving")}
@@ -259,6 +264,7 @@ function render(animated,previous){
 function showStep(n){
   const previous = current().frames[step];
   if(current().practice) enterDeskPart();
+  if(current().examples) collectionMomentIndex=0;
   $("scene").dataset.direction = n < step ? "back" : "forward";
   step = n;
   render(true, previous);
@@ -286,6 +292,16 @@ function scheduleStep(){
       renderDesk();
       scheduleStep();
       return;
+    }
+    if (current().examples) {
+      const frame = current().frames[step];
+      if (collectionMomentIndex < frame.moments.length - 1) {
+        const previous = frame.moments[collectionMomentIndex];
+        collectionMomentIndex++;
+        renderCollection(current(), frame, previous);
+        scheduleStep();
+        return;
+      }
     }
     if (step < current().frames.length - 1) {
       showStep(step + 1);
@@ -364,6 +380,7 @@ function updateMobile(){
 }
 function route(){
   enterDeskPart();deskView="write";
+  collectionMomentIndex=0;
   const index=lessons.findIndex(l=>"#"+l.id===location.hash);lessonIndex=Math.max(0,index);step=0;lessonFrame();render(false);window.scrollTo(0,0);
   setPlayback("ready");
 }
@@ -378,4 +395,5 @@ document.addEventListener("keydown",e=>{
   if(e.key.toLowerCase()==="r" && !e.repeat){e.preventDefault();startFromBeginning()}
 });
 initDesk();
+initCollectionPlayer();
 route();

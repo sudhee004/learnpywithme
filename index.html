@@ -4,15 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#252620">
-  <meta name="description" content="Follow Python code through a tiny café. Explore 25 free lessons with interactive data, memory and app previews.">
+  <meta name="description" content="Follow Python code through a tiny café. Explore 26 free lessons with interactive data, memory and app previews.">
   <title>Python Learner</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="counter.css">
-  <script defer src="counter-lessons.js"></script>
-  <script defer src="course.js"></script>
-  <script defer src="counter-player.js"></script>
-  <script defer src="app.js"></script>
+  <link rel="stylesheet" href="counter.css?v=collections1">
+  <script defer src="counter-lessons.js?v=collections1"></script>
+  <script defer src="collection-lessons.js?v=collections1"></script>
+  <script defer src="list-lesson.js?v=collections1"></script>
+  <script defer src="dictionary-lesson.js?v=collections1"></script>
+  <script defer src="set-lesson.js?v=collections1"></script>
+  <script defer src="course.js?v=collections1"></script>
+  <script defer src="counter-player.js?v=collections1"></script>
+  <script defer src="collection-player.js?v=collections1"></script>
+  <script defer src="app.js?v=collections1"></script>
 </head>
 <body>
   <a class="skip" href="#lesson-title">Skip to lesson</a>
@@ -46,6 +51,18 @@
             <button type="button" id="view-board" hidden>View my board ↓</button>
             <div class="trace-controls" id="trace-controls" hidden><button type="button" id="line-back" aria-label="Previous execution moment">←</button><span id="trace-position"></span><button type="button" id="line-next" aria-label="Next execution moment">→</button></div>
             <pre id="typed-line" hidden aria-label="Active line of your program"></pre>
+          </div>
+        </section>
+        <section class="workbench" id="collection-bench" hidden aria-labelledby="collection-code-title">
+          <div class="bench-body">
+            <div class="collection-reading"><h2 id="collection-reading-title"></h2><p id="collection-reading-detail"></p></div>
+            <h2 id="collection-code-title">Python example</h2>
+            <div class="code-scroll" id="collection-code" tabindex="0" role="region" aria-labelledby="collection-code-title"></div>
+            <div class="collection-controls" role="group" aria-label="Follow the code line by line">
+              <span id="collection-position"></span>
+              <button type="button" id="collection-back">Previous line</button>
+              <button type="button" id="collection-next">Next line</button>
+            </div>
           </div>
         </section>
         <div class="scene-viewport" id="scene-viewport" role="region" aria-label="Lesson diagram" tabindex="0">
