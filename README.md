@@ -40,7 +40,15 @@ Each collection lesson starts with a definition and uses five read-only worked e
 
 ## Lesson controls
 
-In the top navigation, hover over, focus or tap **Practice**, **Cheatsheets**, **Challenges** or **Progress** to read its coming-soon card. Press Escape or tap outside the card to return to the lesson.
+Open [Beginner cheatsheets](http://127.0.0.1:4177/#cheatsheets) for 12 topics and 45 entries, or [Intermediate cheatsheets](http://127.0.0.1:4177/#cheatsheets/intermediate) for eight topics and 35 entries. Select a level and search by topic, Python word or sheet number. Each entry includes an example, its result and a common mistake. Related Learn links use the existing course numbers. Intermediate sheets include the extra files or terminal commands needed for examples such as importing your own module and testing a bill.
+
+[Advanced cheatsheets](http://127.0.0.1:4177/#cheatsheets/advanced) add eight topics and 36 entries, ending with a tested café order API. At the bottom of each sheet, **Previous** and **Next** open adjacent topics across all three levels. The centre link opens the current level’s index.
+
+The header saves an English, Kannada or Hindi language preference in this browser. Course text is currently in English.
+
+Learn and Cheatsheets fade between workspaces. Switching back restores the current lesson step and draft. The motion control and your system’s reduced-motion setting can both turn off the fade.
+
+Hover over, focus or tap **Practice**, **Challenges** or **Progress** for a preview of those sections.
 
 **Start** plays the prepared walkthrough from the beginning. In an editable lesson, choose **Worked example** to explore that walkthrough or **Your turn** to write Python. **Run my code** executes the text in the editor. After a run, use the execution arrows to see which line ran and what the board showed at that moment.
 

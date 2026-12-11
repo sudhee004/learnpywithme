@@ -9,6 +9,7 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css?v=nav-previews1">
   <link rel="stylesheet" href="counter.css?v=collections1">
+  <link rel="stylesheet" href="cheatsheets.css?v=advanced1">
   <script defer src="counter-lessons.js?v=variables1"></script>
   <script defer src="collection-lessons.js?v=collections1"></script>
   <script defer src="list-lesson.js?v=collections1"></script>
@@ -17,16 +18,26 @@
   <script defer src="course.js?v=variables1"></script>
   <script defer src="counter-player.js?v=variables1"></script>
   <script defer src="collection-player.js?v=collections1"></script>
-  <script defer src="app.js?v=nav-previews1"></script>
+  <script defer src="beginner-sheets.js"></script>
+  <script defer src="intermediate-sheets.js"></script>
+  <script defer src="advanced-sheets.js"></script>
+  <script defer src="cheatsheets.js?v=advanced1"></script>
+  <script defer src="app.js?v=advanced1"></script>
 </head>
 <body>
   <a class="skip" href="#lesson-title">Skip to lesson</a>
   <header class="topbar">
     <a class="brand" href="#hello-python" aria-label="Python Learner home"><img src="icon.svg" width="36" height="36" alt=""><span>Python Learner</span></a>
     <nav id="sections" aria-label="Main navigation"></nav>
-    <div class="tools"><button id="find" class="find" aria-label="Find a lesson"></button><button id="theme" class="icon-button"></button></div>
+    <div class="tools"><button id="find" class="find" aria-label="Find a lesson"></button>
+      <label class="language-control" title="Language preference · Course text is in English"><span id="language-icon" aria-hidden="true"></span>
+        <select id="language" aria-label="Language preference" aria-describedby="language-note">
+          <option value="en" lang="en">English</option><option value="kn" lang="kn">ಕನ್ನಡ</option><option value="hi" lang="hi">हिन्दी</option>
+        </select>
+      </label><span id="language-note" class="sr-only">Course text is currently in English.</span>
+      <button id="theme" class="icon-button"></button></div>
   </header>
-  <main class="layout">
+  <main class="layout" id="learn-workspace">
     <section class="board" aria-label="Interactive lesson workspace">
       <div class="canvas">
         <div class="canvas-toolbar"><button id="outline" aria-haspopup="dialog"></button><span class="legend"><i></i> Active value</span></div>
@@ -106,6 +117,23 @@
       <section class="inspector"><div class="inspector-title"><span id="code-icon"></span><h2>Python code</h2><small id="filename"></small></div><div class="code-scroll" tabindex="0" role="region" aria-label="Lesson source code"><div id="code"></div></div></section>
       <section class="console"><div class="inspector-title"><span id="console-icon"></span><h2>Console output</h2></div><pre id="output"></pre></section>
     </aside>
+  </main>
+  <footer class="course-credit">Python Learner course content © 2026 Sudheesh.</footer>
+  <main id="cheatsheets" class="sheet-workspace" hidden>
+    <div id="sheet-library">
+      <header class="sheet-heading"><p class="eyebrow">Python Learner / Cheatsheets</p><h1 id="sheet-heading" tabindex="-1">Beginner cheatsheets</h1>
+        <p>Look up a Python idea, read a café example and check what it prints.</p>
+      </header>
+      <nav id="sheet-levels" aria-label="Cheatsheet level">
+        <a href="#cheatsheets">Beginner</a><a href="#cheatsheets/intermediate">Intermediate</a><a href="#cheatsheets/advanced">Advanced</a>
+      </nav>
+      <div class="sheet-tools"><label for="sheet-search">Find a topic or Python word</label>
+        <input type="search" id="sheet-search" placeholder="Try range, input or dictionaries" autocomplete="off">
+        <span id="sheet-count">12 topics · 45 entries</span>
+      </div>
+      <p id="sheet-search-status" role="status"></p><div id="sheet-results" class="sheet-grid"></div>
+    </div>
+    <div id="sheet-reader" hidden></div>
   </main>
   <dialog id="library" aria-labelledby="library-title"><div class="library-head"><div><p class="eyebrow">PYTHON LEARNER</p><h2 id="library-title">Course outline</h2></div><button id="close" class="icon-button" aria-label="Close course outline"></button></div><div class="library-body"><label for="search">Find a lesson</label><input id="search" type="search" placeholder="Search by topic or lesson"><p id="size"></p><nav id="chapters" aria-label="Course lessons"></nav></div></dialog>
   <div id="announce" class="sr-only" role="status" aria-atomic="true"></div>

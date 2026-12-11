@@ -10,6 +10,7 @@ const paths = {
   trophy:'<path d="M7 3h10v5c0 8-10 8-10 0zM7 5H3v3c0 3 2 5 5 5m9-8h4v3c0 3-2 5-5 5m-4 1v5m-4 2h8"/>',
   chart:'<path d="M4 20V10m6 10V4m6 16v-8m4 8H2"/>',
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6.5V12l3.5 2"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
   search:'<circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/>',
   sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/>',
   moon:'<path d="M20 15A8.5 8.5 0 0 1 9 4 8.8 8.8 0 1 0 20 15z"/>',
@@ -78,17 +79,26 @@ function theme(name){
   $("theme").setAttribute("aria-label","Switch to "+target+" theme");$("theme").title="Switch to "+target+" theme";
 }
 theme(read("theme")==="light"?"light":"dark");
+$("language-icon").innerHTML=icon("globe");
+const languageSelect=$("language");
+const savedLanguage=read("language");
+if([...languageSelect.options].some(option=>option.value===savedLanguage))languageSelect.value=savedLanguage;
+languageSelect.onchange=()=>{
+  save("language",languageSelect.value);
+  $("announce").textContent=languageSelect.selectedOptions[0].text+" preference selected. Course text is currently in English.";
+};
 $("theme").onclick=()=>{const next=document.documentElement.dataset.theme==="dark"?"light":"dark";theme(next);save("theme",next)};
 function initSectionPreviews() {
   const sections = $("sections");
   const planned = [
     ["code", "Practice", "Practice is coming soon", "Try short Python exercises for each topic."],
-    ["file", "Cheatsheets", "Cheatsheets are coming soon", "One-page summaries of each chapter are on the way."],
+    ["file", "Cheatsheets"],
     ["trophy", "Challenges", "Challenges are coming soon", "Put a few lessons together to solve a café problem."],
     ["chart", "Progress", "Progress is coming soon", "See the lessons you have finished, chapter by chapter."]
   ];
-  sections.innerHTML = '<a class="section-tab current" aria-current="page" href="#hello-python">'+icon("book")+'Learn</a>' +
+  sections.innerHTML = '<a id="nav-learn" class="section-tab current" aria-current="page" href="#hello-python">'+icon("book")+'Learn</a>' +
     planned.map(([symbol, label, title, description]) => {
+      if (label === "Cheatsheets") return '<a id="nav-sheets" class="section-tab" href="#cheatsheets">'+icon(symbol)+label+'</a>';
       const id = "preview-" + label.toLowerCase();
       return '<span class="section-preview"><button type="button" class="section-tab" aria-describedby="'+id+'" aria-expanded="false">'+icon(symbol)+label+'</button>'+
         '<span class="preview-layer" role="tooltip" id="'+id+'" hidden><span class="preview-card"><span class="preview-clock">'+icon("clock")+'</span>'+
@@ -186,9 +196,11 @@ fullScreen.onclick = async () => {
   }
 };
 const motionPreference=window.matchMedia("(prefers-reduced-motion: reduce)");
+let sectionExit, sectionArrival;
 let manualReduction=read("reduceMotion")==="true";
 function syncMotion(){
   const reduced=manualReduction||motionPreference.matches;
+  if(reduced){sectionExit?.finish();sectionArrival?.finish();}
   document.documentElement.classList.toggle("still",reduced);
   $("motion").setAttribute("aria-pressed",String(reduced));$("motion").disabled=motionPreference.matches;
   $("motion").textContent=reduced?"Motion off":"Motion on";
@@ -233,7 +245,13 @@ function openLibrary(focusSearch){
   $("search").value="";refreshLibrary();if(!$("library").open)$("library").showModal();
   (focusSearch?$("search"):$("close")).focus();
 }
-$("find").onclick=()=>openLibrary(true);$("outline").onclick=()=>openLibrary(false);
+let focusSheetSearch = false;
+function findInSection(){
+  if ($("cheatsheets").hidden) {openLibrary(true);return;}
+  if (location.hash === sheetLevel.home) $("sheet-search").focus();
+  else {focusSheetSearch=true;location.hash=sheetLevel.home;}
+}
+$("find").onclick=findInSection;$("outline").onclick=()=>openLibrary(false);
 $("close").onclick=()=>$("library").close();$("search").oninput=refreshLibrary;
 $("library").onclick=e=>{if(e.target===$("library")){const r=$("library").getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$("library").close()}};
 $("chapters").onclick=e=>{
@@ -425,22 +443,86 @@ function updateMobile(){
   dockStep.innerHTML="Step "+(step+1)+" of "+current().frames.length+" "+icon("down");dockStep.setAttribute("aria-label","Step "+(step+1)+" explanation");
   dock.lastElementChild.innerHTML=$("next").innerHTML;$("mobile-explanation").innerHTML="<strong>"+esc(current().frames[step].title)+"</strong><p>"+rich(current().frames[step].detail)+"</p>";
 }
-function route(){
+let loadedLessonId;
+function renderRoute(){
+  const parts = location.hash.slice(1).split("/");
+  const reading = parts[0] === "cheatsheets";
+  const wasReading = !$("cheatsheets").hidden;
+  $("cheatsheets").hidden=!reading;
+  $("learn-workspace").hidden=reading;
+  dock.hidden=reading;
+  document.body.classList.toggle("reading-sheets",reading);
+  for(const [id,active] of [["nav-learn",!reading],["nav-sheets",reading]]){
+    const link=$(id);
+    link.classList.toggle("current",active);
+    if(active)link.setAttribute("aria-current","page");else link.removeAttribute("aria-current");
+  }
+  $("find").innerHTML=icon("search")+(reading?"Find sheet":"Find lesson")+" <kbd>/</kbd>";
+  $("find").setAttribute("aria-label",reading?"Find a cheatsheet":"Find a lesson");
+  const skip=document.querySelector(".skip");
+  skip.textContent=reading?"Skip to cheatsheet":"Skip to lesson";
+  if(reading){
+    if(playbackState==="playing")setPlayback("paused");
+    cancelRun();
+    openCheatsheetRoute(parts);
+    skip.href=$("sheet-library").hidden?"#sheet-topic-title":"#sheet-heading";
+    if(focusSheetSearch){$("sheet-search").focus();focusSheetSearch=false;}
+    return;
+  }
+  skip.href="#lesson-title";
+  const index=lessons.findIndex(l=>"#"+l.id===location.hash);
+  const nextIndex=Math.max(0,index);
+  $("nav-learn").href="#"+lessons[nextIndex].id;
+  if(wasReading && loadedLessonId===lessons[nextIndex].id){
+    render(false);$("lesson-title").focus({preventScroll:true});window.scrollTo(0,0);return;
+  }
   enterDeskPart();deskView="write";
   collectionMomentIndex=0;
-  const index=lessons.findIndex(l=>"#"+l.id===location.hash);lessonIndex=Math.max(0,index);step=0;lessonFrame();render(false);window.scrollTo(0,0);
+  lessonIndex=nextIndex;loadedLessonId=current().id;step=0;lessonFrame();render(false);window.scrollTo(0,0);
+  if(wasReading)$("lesson-title").focus({preventScroll:true});
   setPlayback("ready");
 }
+// Keep the navigation bar still while the two workspaces trade places.
+function route(){
+  const interruptedExit=Boolean(sectionExit);
+  sectionExit?.cancel();
+  sectionArrival?.cancel();
+  sectionExit=null;
+  sectionArrival=null;
+  const reading=location.hash.split("/")[0]==="#cheatsheets";
+  const wasReading=!$("cheatsheets").hidden;
+  const outgoing=wasReading?$("cheatsheets"):$("learn-workspace");
+  if(interruptedExit && !reading && !wasReading && location.hash==="#"+loadedLessonId)return;
+  if(reading===wasReading || root.classList.contains("still") || !outgoing.animate){
+    renderRoute();
+    return;
+  }
+  if(reading && playbackState==="playing")setPlayback("paused");
+  const fade=outgoing.animate([{opacity:1},{opacity:0}],{duration:115,easing:"ease-in",fill:"forwards"});
+  sectionExit=fade;
+  fade.finished.then(()=>{
+    if(sectionExit!==fade)return;
+    sectionExit=null;
+    fade.cancel();
+    renderRoute();
+    if(!root.classList.contains("still")){
+      const incoming=reading?$("cheatsheets"):$("learn-workspace");
+      sectionArrival=incoming.animate([{opacity:0},{opacity:1}],{duration:240,easing:"ease-out"});
+    }
+  },()=>{ /* A newer destination superseded the fade. */ });
+}
 window.addEventListener("hashchange",route);
-document.querySelector(".skip").onclick=e=>{e.preventDefault();$("lesson-title").focus()};
+document.querySelector(".skip").onclick=e=>{e.preventDefault();$(e.currentTarget.hash.slice(1)).focus()};
+$("sheet-search").oninput=e=>renderSheetLibrary(e.target.value);
 document.addEventListener("keydown",e=>{
   if(e.key==="Escape" && !document.fullscreenElement && !$("library").open) showFullScreen(false);
   if(e.ctrlKey||e.metaKey||e.altKey||$("library").open||e.target.closest("#scene-viewport,select,input,textarea,[contenteditable=true]"))return;
-  if(e.key==="/"){e.preventDefault();openLibrary(true)}
+  if(e.key==="/"){e.preventDefault();findInSection();return}
+  if(!$("cheatsheets").hidden)return;
   if(e.key==="ArrowLeft"){e.preventDefault();move(step-1)}
   if(e.key==="ArrowRight"){e.preventDefault();move(step+1)}
   if(e.key.toLowerCase()==="r" && !e.repeat){e.preventDefault();startFromBeginning()}
 });
 initDesk();
 initCollectionPlayer();
-route();
+renderRoute();
