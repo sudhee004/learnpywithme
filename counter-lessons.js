@@ -114,6 +114,46 @@ const firstTicket = counterLesson("first-ticket", "Your first chai ticket",
       ['print(f"Token {token}: {drink}")'], ['print(f"Pay Rs {price}")']]))
 ]);
 
+const masalaOrder = ['drink = "Masala chai"', {drink:"Masala chai"}];
+const gingerOrder = ['drink = "Ginger chai"', {drink:"Ginger chai"}];
+const printDrink = ["print(drink)"];
+const changingVariable = counterLesson("variables", "Changing a variable",
+  "Meera changes her mind at the chai counter. Follow the name drink from the first order to the cup she takes away.", "Chai order", [
+  part("Name Meera’s chai",
+    "Meera asks for masala chai, but her slip just says Chai. A variable is a name for a value. Here the name is drink. Python stores the words after = under that name.",
+    'Run the starter and read the slip. Change "Chai" to "Masala chai" and choose Run my code again. What does the same print(drink) line show now?',
+    'Keep the name drink on both lines. Change only the words inside the quotes on line 1.',
+    "Meera · One masala chai", "Chai",
+    ["Masala chai"], linearExample([masalaOrder, printDrink]), 'drink = "Chai"\nprint(drink)'),
+  part("Change the same order",
+    "Before the chai is made, Meera asks for ginger chai instead. Giving drink a new value is called reassignment. The next line that reads drink gets the new choice.",
+    'Keep the first line. Above print(drink), add drink = "Ginger chai". Run it. Use the execution arrows to see when the current drink changes.',
+    'Use the same name, drink, for both choices. Put the ginger chai line after the masala chai line.',
+    "Meera · Switch from masala chai to ginger chai", "Masala chai",
+    ["Ginger chai"], linearExample([masalaOrder, gingerOrder, printDrink]), 'drink = "Masala chai"\nprint(drink)'),
+  part("Print before and after",
+    "The tea maker wants a record of the change. A printed line keeps the words it had when it was printed. Changing drink later affects the next print.",
+    'Add print(drink) between the two order lines. Keep the final print. Predict which chai will appear first on the slip, then run it.',
+    "Follow the lines from the top. Print once while drink holds Masala chai and once after it changes to Ginger chai.",
+    "Meera · Show the original and revised choices", "Only the latest choice is on the slip",
+    ["Masala chai", "Ginger chai"], linearExample([masalaOrder, printDrink, gingerOrder, printDrink]),
+    'drink = "Masala chai"\ndrink = "Ginger chai"\nprint(drink)'),
+  part("Fix the unchanged drink",
+    "Meera now asks for elaichi chai. Two equals signs (==) ask whether two values are equal. One equals sign (=) stores the new value.",
+    "Run the starter. It finishes, but the slip still says Ginger chai. Fix the line that should change the order and run it again.",
+    'On line 2, change == to = so Python stores "Elaichi chai" under drink.',
+    "Meera · Change ginger chai to elaichi chai", "Ginger chai",
+    ["Elaichi chai"], linearExample([gingerOrder, ['drink = "Elaichi chai"', {drink:"Elaichi chai"}], printDrink]),
+    'drink = "Ginger chai"\ndrink == "Elaichi chai"\nprint(drink)'),
+  part("Take Ravi’s order",
+    "Ravi orders plain chai and then asks for tulsi chai. The tea maker needs both choices on the slip, in order.",
+    'Write four lines using drink. Store "Plain chai", print it, change drink to "Tulsi chai", then print it again. Run your code and check the slip.',
+    "Start with a drink assignment. Print the name without quotes. Repeat those two steps with Ravi’s new choice.",
+    "Ravi · Plain chai first, tulsi chai to serve", "Waiting for Ravi’s order",
+    ["Plain chai", "Tulsi chai"], linearExample([['drink = "Plain chai"', {drink:"Plain chai"}], printDrink,
+      ['drink = "Tulsi chai"', {drink:"Tulsi chai"}], printDrink]))
+]);
+
 const chaiReady = "Chai ready";
 const coffeeReady = "Filter coffee ready";
 const callChai = callExample("announce", chaiReady);

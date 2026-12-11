@@ -27,7 +27,24 @@ dialog{color:var(--text);background:var(--panel);border:1px solid var(--line);bo
 @media(max-width:620px){.mobile-line{display:flex;align-items:baseline;gap:8px;margin:10px 12px 0;padding:6px 8px;border-left:2px solid var(--coral);background:var(--active);border-radius:0 4px 4px 0}.mobile-line small{flex:none;color:var(--muted);font:600 .64rem var(--mono)}.mobile-line code{font:.74rem/1.5 var(--mono);overflow-wrap:anywhere}.scene-foot{flex-wrap:wrap}.scene-actions{margin-left:auto}.scene-actions #motion{padding-inline:5px;font-size:.65rem}}
 .section-tab.current{text-decoration:none;background:#b95032}
 :root[data-theme=dark] .topbar{background:#201f1c;border-color:#424037;color:#f6f0e2}
-:root[data-theme=dark] .section-tab:disabled{color:#d1cbbf}
+:root[data-theme=dark] .section-preview button{color:#e5dfd3}
+.topbar {position:relative;z-index:3}
+.section-preview {position:relative;display:flex}
+.section-preview button[aria-expanded=true] {background:#ebe7dc;color:#28261f}
+:root[data-theme=dark] .section-preview button[aria-expanded=true] {background:#35322c;color:#fff7e8}
+.preview-layer {position:absolute;left:0;top:100%;z-index:1;width:max-content;max-width:min(23rem,calc(100vw - 28px));padding-top:8px;text-align:left}
+.section-preview:nth-last-child(-n+2) .preview-layer {left:auto;right:0}
+.preview-card {display:flex;align-items:center;gap:10px;padding:10px 12px;background:#f4f0e7;color:#282620;border:1px solid #d5cfc2;border-radius:10px;box-shadow:0 5px 15px #19171126}
+.preview-clock {flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:#b74b30;color:white}
+.preview-clock svg {width:16px;height:16px}
+.preview-card strong,.preview-card strong+span {display:block}
+.preview-card strong {font-size:.8rem;line-height:1.4}
+.preview-card strong+span {margin-top:2px;color:#59564c;font-size:.73rem;line-height:1.4}
+@media(max-width:620px){
+  .topbar nav {position:relative}
+  .section-preview {position:static}
+  .section-preview .preview-layer,.section-preview:nth-last-child(-n+2) .preview-layer {left:0;right:auto;max-width:100%}
+}
 :root[data-theme=dark] .tools button{color:#e1dccf;border-color:#514e44}
 :root[data-theme=dark] .find kbd{color:#d2ccbf;background:#302f29;border-color:#555247}
 :root[data-theme=dark] .topbar nav{border-color:#424037}

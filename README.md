@@ -1,6 +1,6 @@
 # Python Learner
 
-Learn Python at a neighbourhood café. Follow a line of code and see what changes on the counter or pickup board. The free course has 26 lessons across six chapters. Three lessons have a live editor with five hands-on parts each. The other 23 use guided examples. Use the chapter and lesson numbers to find your place in the course outline or search for a number such as `1.2`.
+Learn Python at a neighbourhood café. Follow a line of code and see what changes on the counter or pickup board. The free course has 26 lessons across six chapters. Four lessons have a live editor with five hands-on parts each. The other 22 use guided examples. Use the chapter and lesson numbers to find your place in the course outline or search for a number such as `1.2`.
 
 ## Run locally
 
@@ -23,6 +23,8 @@ Python accepts a space between `print` and its opening bracket. If a phone adds 
 
 In [1.2 Your first chai ticket](http://127.0.0.1:4177/#first-ticket), put a drink and its price on a takeaway ticket, change a chai order to filter coffee, fix a misspelt name, and write a fresh ticket for lemon tea. **View my ticket** takes you to the receipt printed by your own code.
 
+In [1.3 Changing a variable](http://127.0.0.1:4177/#variables), update Meera’s chai order and see which drink the counter should serve. Print before and after the change, fix a line that compares instead of assigning, then write Ravi’s order yourself.
+
 In [4.1 Defining a function](http://127.0.0.1:4177/#functions), write a chai announcement once and call it twice. Try leaving off the brackets, repair an indentation error, then write your own lemon tea announcement. Each part saves your draft in this browser. A part counts as solved when your run meets its exercise goal.
 
 ## Collections in Python foundations
@@ -37,6 +39,8 @@ Each collection lesson starts with a definition and uses five read-only worked e
 | [1.9 Sets](http://127.0.0.1:4177/#sets) | Record each guest once, check whether a card number is present, and combine the guests from two shifts. |
 
 ## Lesson controls
+
+In the top navigation, hover over, focus or tap **Practice**, **Cheatsheets**, **Challenges** or **Progress** to read its coming-soon card. Press Escape or tap outside the card to return to the lesson.
 
 **Start** plays the prepared walkthrough from the beginning. In an editable lesson, choose **Worked example** to explore that walkthrough or **Your turn** to write Python. **Run my code** executes the text in the editor. After a run, use the execution arrows to see which line ran and what the board showed at that moment.
 

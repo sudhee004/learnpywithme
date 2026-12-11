@@ -42,6 +42,7 @@ def run_counter(source):
     error = None
     margin_adjusted = False
     namespace = {"__name__": "__main__"}
+    pending_lines = {}
 
     def capture(frame, event, arg):
         if frame.f_code.co_filename != "counter.py":
@@ -49,7 +50,12 @@ def run_counter(source):
         if event == "call" and frame.f_code.co_name != "<module>":
             name = frame.f_code.co_name
             calls[name] = calls.get(name, 0) + 1
-        if event in ("line", "return") and len(trace) < 120 and frame.f_lineno > 0:
+        if event not in ("line", "return") or len(trace) >= 120:
+            return capture
+        # A line event fires before the instruction runs. The next event in
+        # this frame lets us show the values left by the previous instruction.
+        finished_line = pending_lines.pop(frame, None)
+        if finished_line is not None:
             values = {}
             for scope in (namespace, frame.f_locals):
                 for name, value in scope.items():
@@ -59,7 +65,11 @@ def run_counter(source):
                         values[name] = {"$type":"function", "value":name + "()"}
                     elif type(value) in (int, bool, float, str):
                         values[name] = {"$type":type(value).__name__, "value":repr(value)[:100]}
-            trace.append({"line":frame.f_lineno, "output":output.getvalue().splitlines(), "memory":values})
+                        if type(value) is str:
+                            values[name]["text"] = value[:100]
+            trace.append({"line":finished_line, "output":output.getvalue().splitlines(), "memory":values})
+        if event == "line" and frame.f_lineno > 0:
+            pending_lines[frame] = frame.f_lineno
         return capture
 
     try:

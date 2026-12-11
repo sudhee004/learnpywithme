@@ -9,6 +9,7 @@ const paths = {
   file:'<path d="M6 2h8l5 5v15H6zM14 2v6h5M9 12h7m-7 4h6"/>',
   trophy:'<path d="M7 3h10v5c0 8-10 8-10 0zM7 5H3v3c0 3 2 5 5 5m9-8h4v3c0 3-2 5-5 5m-4 1v5m-4 2h8"/>',
   chart:'<path d="M4 20V10m6 10V4m6 16v-8m4 8H2"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6.5V12l3.5 2"/>',
   search:'<circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/>',
   sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/>',
   moon:'<path d="M20 15A8.5 8.5 0 0 1 9 4 8.8 8.8 0 1 0 20 15z"/>',
@@ -78,7 +79,53 @@ function theme(name){
 }
 theme(read("theme")==="light"?"light":"dark");
 $("theme").onclick=()=>{const next=document.documentElement.dataset.theme==="dark"?"light":"dark";theme(next);save("theme",next)};
-$("sections").innerHTML=[["book","Learn"],["code","Practice"],["file","Cheatsheets"],["trophy","Challenges"],["chart","Progress"]].map(([symbol,label],i)=>i===0?'<a class="section-tab current" aria-current="page" href="#hello-python">'+icon(symbol)+label+'</a>':'<button class="section-tab" disabled title="Planned section" aria-label="'+label+', planned section">'+icon(symbol)+label+'</button>').join("");
+function initSectionPreviews() {
+  const sections = $("sections");
+  const planned = [
+    ["code", "Practice", "Practice is coming soon", "Try short Python exercises for each topic."],
+    ["file", "Cheatsheets", "Cheatsheets are coming soon", "One-page summaries of each chapter are on the way."],
+    ["trophy", "Challenges", "Challenges are coming soon", "Put a few lessons together to solve a café problem."],
+    ["chart", "Progress", "Progress is coming soon", "See the lessons you have finished, chapter by chapter."]
+  ];
+  sections.innerHTML = '<a class="section-tab current" aria-current="page" href="#hello-python">'+icon("book")+'Learn</a>' +
+    planned.map(([symbol, label, title, description]) => {
+      const id = "preview-" + label.toLowerCase();
+      return '<span class="section-preview"><button type="button" class="section-tab" aria-describedby="'+id+'" aria-expanded="false">'+icon(symbol)+label+'</button>'+
+        '<span class="preview-layer" role="tooltip" id="'+id+'" hidden><span class="preview-card"><span class="preview-clock">'+icon("clock")+'</span>'+
+        '<span><strong>'+title+'</strong><span>'+description+'</span></span></span></span></span>';
+    }).join("");
+  let active, pinned = false;
+  function close() {
+    if (!active) return;
+    active.lastElementChild.hidden = true;
+    active.firstElementChild.setAttribute("aria-expanded","false");
+    active = null;
+    pinned = false;
+  }
+  function open(preview) {
+    if (preview === active) return;
+    close();
+    active = preview;
+    preview.lastElementChild.hidden = false;
+    preview.firstElementChild.setAttribute("aria-expanded","true");
+  }
+  for (const preview of sections.querySelectorAll(".section-preview")) {
+    const button = preview.firstElementChild;
+    preview.onpointerenter = e => { if (e.pointerType === "mouse") open(preview); };
+    preview.onpointerleave = () => { if (active === preview && !pinned && !button.matches(":focus-visible")) close(); };
+    button.onfocus = () => open(preview);
+    button.onblur = () => { if (active === preview) close(); };
+    button.onclick = () => {
+      if (active === preview && pinned) close();
+      else { open(preview); pinned = true; }
+    };
+  }
+  document.addEventListener("pointerdown", e => { if (active && !active.contains(e.target)) close(); });
+  document.addEventListener("keydown", e => {
+    if (active && e.key === "Escape") { close(); e.stopImmediatePropagation(); }
+  });
+}
+initSectionPreviews();
 $("find").innerHTML=icon("search")+"Find lesson <kbd>/</kbd>";$("close").innerHTML=icon("close");
 $("data-icon").innerHTML=icon("table");$("state-icon").innerHTML=icon("memory");$("code-icon").innerHTML=icon("code");$("console-icon").innerHTML=icon("terminal");
 $("back").innerHTML=icon("left")+"Back";

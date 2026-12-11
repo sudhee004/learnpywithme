@@ -66,8 +66,21 @@ function errorHelp(error) {
 function matchesOrder(result,p) {
   return JSON.stringify(result.output)===JSON.stringify(p.expected);
 }
-function usesFunction(result,p) {
-  return !p.example.functionName || Object.values(result.calls).some(count=>count>=2);
+function methodHint(result,p) {
+  if (p.example.functionName && !Object.values(result.calls).some(count=>count>=2)) {
+    return "The board looks right. Now put the print line inside a function and call the same function twice.";
+  }
+  if (current().id === "variables") {
+    const events = p.example.events;
+    const original = events[0][2].drink, wanted = events.at(-1)[2].drink;
+    const drinks = result.trace.map(moment => moment.memory.drink?.text);
+    if (!drinks.includes(original) || drinks.at(-1) !== wanted) {
+      return original === wanted
+        ? "Your printed slip matches. Store the drink in a variable called drink and print that name."
+        : "Your printed slip matches. Use the same variable, drink, for the first choice and the revised choice.";
+    }
+  }
+  return "";
 }
 function feedback(result, p) {
   if (!result) return "";
@@ -77,12 +90,12 @@ function feedback(result, p) {
   }
   if (!result.output.length) return p.example.functionName ? "Your code ran without printing. Did you call the function with ()?" : "Your code ran without printing. Try a print() line.";
   if (!matchesOrder(result,p)) return "Your code ran. Compare your printed output with the order slip. Check the words, their order and the number of lines.";
-  if (!usesFunction(result,p)) return "The board looks right. Now put the print line inside a function and call the same function twice.";
-  return "That matches the order slip. You can change your code and run it again.";
+  return methodHint(result,p) || "That matches the order slip. You can change your code and run it again.";
 }
 function renderDesk() {
   const p = exercise(), key = exerciseKey(), demo = deskView === "example";
-  const isTicket = current().id === "first-ticket";
+  const isChaiOrder = current().id === "variables";
+  const isTicket = isChaiOrder || current().id === "first-ticket";
   const result = deskResults.get(key);
   const moments = activeMoments();
   if (deskKey !== key) {
@@ -130,9 +143,11 @@ function renderDesk() {
   $("state").innerHTML=Object.entries(memory).map(([name,value])=>'<div class="state-record"><div class="state-key"><span>'+esc(name)+'</span><small>'+esc(type(value))+'</small></div><code class="state-value">'+esc(python(value))+'</code></div>').join("")+'<div class="state-record"><div class="state-key">Lines printed</div><code class="state-value">'+printed.length+'</code></div>';
   $("state-foot").textContent=error ? "Stopped on line "+(error.line||"—") : moment ? "Python line "+moment.line : "Ready to run";
   const status=error ? "Run stopped" : demo ? "Worked example" : result ? "Your run" : "Before your run";
-  const board=printed.length ? printed : [p.before];
+  const board=printed.length ? printed : [isChaiOrder && moment ? "Nothing printed yet" : p.before];
   const paper = isTicket ? '<div class="ticket-paper"><div class="ticket-head">Fern Café · Takeaway</div>' : '<div class="menu-board"><div class="board-top">At the counter</div>';
-  $("app-body").innerHTML='<div class="app-body-inner changed">'+paper+board.map(v=>'<p class="message">'+esc(v)+'</p>').join("")+'</div><div class="app-status">'+icon(error?"signal":"cup")+esc(status)+'</div></div>';
+  const drink = demo ? memory.drink : memory.drink?.text ?? memory.drink?.value;
+  const selection = isChaiOrder ? row("Current drink", drink ?? "Waiting for order") : "";
+  $("app-body").innerHTML='<div class="app-body-inner changed">'+selection+paper+board.map(v=>'<p class="message">'+esc(v)+'</p>').join("")+'</div><div class="app-status">'+icon(error?"signal":"cup")+esc(status)+'</div></div>';
   $("output").textContent=[...printed,...(error?[error.name+": "+error.message]:[])].join("\n") || (moment?"No text printed":"Ready for your code");
   $("output").classList.toggle("empty",!printed.length && !error);
   $("scene-context").innerHTML=icon("signal")+esc(moment ? "Line "+moment.line+" · "+printed.length+" printed" : "Counter open · ready for your code");
@@ -158,7 +173,7 @@ function runMyCode() {
     } else if(data.kind==="result"){
       cancelRun();
       deskResults.set(key,data.result);
-      if (!data.result.error && matchesOrder(data.result,p) && usesFunction(data.result,p)) {
+      if (!data.result.error && matchesOrder(data.result,p) && !methodHint(data.result,p)) {
         save("solved/"+current().id+"/"+step,"yes");
       }
       momentIndex=resultMoments(data.result).length-1;

@@ -13,11 +13,7 @@ const menu = [["Flat white","$4"],["Iced latte","$5"],["Matcha","$6"]];
 const lessons = [
 openingSign,
 firstTicket,
-l("variables","Changing a variable","Switch a customer’s drink and watch the same name point to a new choice.",
-['drink = "Matcha"','drink = "Iced latte"','print(drink)'],"Drink menu",menu,"Drink selection",[["Selected drink","drink"]],[
-f(1,"Pick matcha","Quotes mark the beginning and end of text. A variable gives that text a name that your program can use.",2,{drink:"Matcha"}),
-f(2,"Change the order","Assign a new value to the same variable. The menu highlight moves and the order shows the new choice.",1,{drink:"Iced latte"}),
-f(3,"Read the name","Without quotes around ~drink~, Python looks up its current value. It prints the most recent choice.",1,{drink:"Iced latte"},"Iced latte")]),
+changingVariable,
 l("arithmetic","Calculating a total","Price a pair of drinks and apply a café discount.",
 ['price = 4','total = price * 2','total = total - 1','print(total)'],"Price details",[["Flat white","$4"],["Quantity","2 cups"],["Discount","$1"]],"Bill estimate",[["Unit price","price","money"],["Payable","total","money"]],[
 f(1,"Read the unit price","A number can take part in arithmetic. Store the price of one cup without quotation marks.",0,{price:4}),
