@@ -229,15 +229,18 @@ function drawCup(){
 }
 drawCup();
 
+function isObjectLesson(id) {
+  return ["classes","methods","inheritance","encapsulation","polymorphism","abstraction","interfaces"].includes(id);
+}
 function refreshLibrary(){
   const query=$("search").value.toLowerCase().trim();
   let count=0;
   $("chapters").innerHTML=chapters.map(({title:name},ci)=>{
     const matches=lessons.map((item,i)=>({item,i})).filter(({item,i})=>{
       if (chapterIndex(i)!==ci) return false;
-      const isObjectLesson=["classes","methods","inheritance","encapsulation","polymorphism","abstraction","interfaces"].includes(item.id);
-      if (query==="oop" || query==="oops") return isObjectLesson;
-      const topic=isObjectLesson ? "object oriented programming object-oriented programming" : "";
+      if (query==="oop" || query==="oops") return isObjectLesson(item.id);
+      if (/^\d+\.\d+$/.test(query)) return lessonNumber(i)===query;
+      const topic=isObjectLesson(item.id) ? "object oriented programming object-oriented programming" : "";
       return [lessonNumber(i),name,item.title,item.id,item.description,topic,...item.code].join(" ").toLowerCase().includes(query);
     });
     count+=matches.length;if(!matches.length)return "";
@@ -269,6 +272,8 @@ $("chapters").onclick=e=>{
 function shownOutput(item){return item.frames.slice(0,step+1).filter(s=>s.print!==undefined).map(s=>s.print)}
 function lessonFrame(){
   const item=current(), chapter=chapterIndex(lessonIndex);
+  $("practise-lesson").href="#practice/"+practiceProblems.find(p=>p.lesson===item.id).id;
+  $("practise-lesson").innerHTML=icon("code")+"Practise this lesson"+icon("right");
   document.body.classList.toggle("desk-lesson",Boolean(item.practice || item.examples));
   $("workbench").hidden=!item.practice;
   $("collection-bench").hidden=!item.examples;

@@ -198,7 +198,7 @@ function runPython(request, onStatus, onResult) {
   cancelRun();
   const fail=message=>{cancelRun();onStatus(message)};
   if (location.protocol==="file:") {fail("Open this course on localhost to run Python. The worked examples also open from a file.");return;}
-  try {worker=new Worker("counter-worker.mjs?v=queue1",{type:"module"})}
+  try {worker=new Worker("counter-worker.mjs?v=practice-all1",{type:"module"})}
   catch {fail("Python could not start in this browser. Try opening the local preview in a recent browser.");return;}
   const thisRun=worker;
   worker.onmessage=({data})=>{

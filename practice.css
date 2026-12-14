@@ -10,33 +10,35 @@ body.practising {padding-bottom:0}
 .practice-heading p:last-child,.practice-prompt p:not(.eyebrow) {color:var(--muted);line-height:1.65}
 .practice-progress {min-width:188px}
 .practice-progress strong {font-size:1rem;letter-spacing:-.02em}
-#practice-meter {display:flex;gap:4px;margin:9px 0 5px}
-#practice-meter i {flex:1;height:6px;border-radius:2px;background:var(--line)}
+#practice-meter {display:flex;height:6px;border-radius:4px;background:var(--line);margin:9px 0 5px}
+#practice-meter i {height:6px;border-radius:4px}
 #practice-meter .done {background:var(--green)}
 .practice-progress span,.practice-tools span,.practice-actions small,.practice-nav span {font:.79rem/1.5 var(--mono);color:var(--muted)}
 .practice-tools {margin:34px 0 22px;padding-bottom:18px;border-bottom:1px solid var(--line)}
-.practice-tools label {flex:0 1 380px}
-.practice-tools input {font-size:1rem;width:100%;padding:10px 12px;border:1px solid var(--line);background:var(--panel);border-radius:8px;color:var(--text)}
+.practice-tools label {flex:0 1 380px;min-width:0}
+.practice-tools #practice-chapter {max-width:285px;min-width:0}
+.practice-tools span {margin-left:auto;white-space:nowrap}
+.practice-tools :is(input,select) {font-size:1rem;width:100%;padding:10px 12px;border:1px solid var(--line);background:var(--panel);border-radius:8px;color:var(--text)}
 #practice :is(input,textarea)::placeholder {color:var(--subtle)}
-#practice-topics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.practice-cards {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
 #practice-topics>p {grid-column:1/-1}
 .practice-topic,.practice-work {border:1px solid var(--line);border-radius:15px;background:var(--panel);box-shadow:0 4px 0 var(--shadow);min-width:0}
 .practice-topic>header {display:flex;align-items:center;gap:12px;padding:22px 18px;min-height:112px;background-color:var(--inset);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:21px 21px;border-radius:15px 15px 0 0}
-.practice-topic h2 {font-size:clamp(1.08rem,1.6vw,1.37rem);font-weight:680;letter-spacing:-.04em;line-height:1.25;margin-top:4px}
+.practice-topic h3 {font-size:clamp(1.08rem,1.6vw,1.37rem);font-weight:680;letter-spacing:-.04em;line-height:1.25;margin-top:4px}
 .practice-topic i {display:grid;place-items:center;flex:none}
 .practice-topic>header i {width:43px;height:43px;border-radius:12px;background:#f0b193;color:#402b21;font-size:1.35rem;transform:rotate(-5deg)}
 .practice-topic>header i:has(svg) {box-shadow:0 2px 0 var(--shadow)}
-.practice-topic:nth-child(2)>header i {background:#ead19b;transform:rotate(4deg)}
-.practice-topic:nth-child(3)>header i {background:#b9d4b6;color:#223e2b}
+.practice-topic:nth-child(3n+2)>header i {background:#ead19b;transform:rotate(4deg)}
+.practice-topic:nth-child(3n)>header i {background:#b9d4b6;color:#223e2b}
 .practice-row {padding:19px 18px;border-top:1px solid var(--subline);font-size:.96rem;line-height:1.38;font-weight:590;letter-spacing:-.018em}
 .practice-row:last-child {border-radius:0 0 15px 15px}
 .practice-row small {display:block;color:var(--muted);margin-bottom:4px;font-size:.78rem;font-weight:500;letter-spacing:0}
 .practice-row:hover {background:var(--raised)}
 .practice-row>svg {color:var(--accent)}
 .practice-check {border:1px solid var(--green);color:var(--green);width:23px;height:23px;border-radius:50%;font-size:.82rem}
-.practice-nav {justify-content:flex-start;gap:clamp(12px,2vw,28px);font-weight:580;font-size:.9rem;margin-bottom:clamp(20px,3vw,42px);padding-bottom:16px;border-bottom:1px solid var(--subline)}
+.practice-nav {flex-wrap:wrap;justify-content:flex-start;gap:clamp(12px,2vw,28px);font-weight:580;font-size:.9rem;margin-bottom:clamp(20px,3vw,42px);padding-bottom:16px;border-bottom:1px solid var(--subline)}
 .practice-nav a,.practice-related,.practice-bar label,.practice-work button,#practice-continue {display:inline-flex;align-items:center;gap:7px;min-height:36px}
-.practice-nav a:first-child {margin-right:auto;color:var(--accent)}
+.practice-nav a:first-child {margin-right:auto;white-space:nowrap;color:var(--accent)}
 .practice-columns {display:grid;grid-template-columns:minmax(0,.79fr) minmax(0,1.35fr);gap:clamp(24px,5vw,68px);align-items:start}
 .practice-prompt h1 {font-size:clamp(1.9rem,3.2vw,2.9rem);letter-spacing:-.05em;margin:.65rem 0 1rem;line-height:1.1}
 .practice-related {font-size:.84rem;margin:13px 0 19px;color:var(--accent);font-weight:550}
@@ -71,7 +73,7 @@ body.practising {padding-bottom:0}
 #practice-feedback[data-state=solved] {color:var(--green);font-weight:590}
 #practice-error,#practice-continue,#practice-feedback[data-state=error],#practice-feedback[data-state=retry] {color:var(--accent)}
 @media(max-width:900px) {
-  #practice-topics {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .practice-cards {grid-template-columns:repeat(2,minmax(0,1fr))}
   .practice-columns {grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
   .practice-actions small {display:none}
 }
@@ -92,9 +94,11 @@ body.practising {padding-bottom:0}
 }
 @media(max-width:580px) {
   #practice {padding:16px 12px 32px}
-  #practice-topics {grid-template-columns:minmax(0,1fr)}
+  .practice-cards {grid-template-columns:minmax(0,1fr)}
   .practice-tools {flex-direction:column;align-items:stretch;gap:8px;padding-bottom:0;border:none}
   .practice-tools label {flex-basis:auto}
+  .practice-tools #practice-chapter {max-width:none}
+  .practice-tools span {margin:0}
   .practice-nav {justify-content:space-between;flex-wrap:wrap;gap:4px}
   .practice-nav span {order:1;width:100%}
   .practice-nav a {font-size:.8rem;gap:2px}
@@ -105,4 +109,40 @@ body.practising {padding-bottom:0}
   .practice-results>div {padding:10px 8px;min-height:83px}
   .practice-results pre {font-size:.8rem}
   .practice-results h2 {font-size:.75rem}
+}
+#practise-lesson {display:flex;gap:7px;align-items:center;justify-content:center;color:var(--accent);font-size:.83rem;font-weight:600;text-decoration:none;padding-top:13px}
+#practise-lesson:hover {text-decoration:underline}
+.practice-group+ .practice-group {margin-top:36px}
+.practice-group>header {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+.practice-group>header h2 {font-size:clamp(1.15rem,2vw,1.55rem);letter-spacing:-.045em}
+.practice-group>header span {font:.78rem/1.5 var(--mono);color:var(--muted);white-space:nowrap}
+.practice-replies {display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px;border:1px solid var(--line);border-radius:10px;min-width:0;margin:16px 0 3px;padding:10px 12px 14px}
+.practice-replies legend {font-size:.85rem;font-weight:600;padding:0 5px}
+.practice-replies label {color:var(--muted);font-size:.8rem}
+.practice-replies input {width:100%;font-size:1rem;margin-top:4px;border-radius:7px;padding:9px;color:var(--text);background:var(--inset);border:1px solid var(--line)}
+.practice-prompt .practice-note {font-size:.84rem;margin-top:14px;padding:9px 12px;border-left:2px solid var(--accent);background:var(--inset)}
+.practice-edit-tools {display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.practice-edit-tools button {padding-inline:5px}
+.practice-bar {flex-wrap:wrap}
+.practice-bar button:hover:enabled {color:var(--accent)}
+.long-code :is(#practice-editor,#practice-lines) {height:clamp(290px,45vh,456px)}
+.practice-cards .practice-topic {align-self:stretch;display:flex;flex-direction:column}
+.practice-cards .practice-row {flex:1}
+@media(max-width:740px) {
+  .practice-tools {flex-wrap:wrap;gap:9px}
+  .practice-tools label {flex:1 1 220px}
+  .practice-tools #practice-chapter {flex:1 1 210px}
+  .practice-tools span {margin-left:0}
+  .practice-group>header {margin-bottom:10px}
+  .practice-group>header span {font-size:.71rem}
+  .practice-group+ .practice-group {margin-top:26px}
+}
+@media(max-width:580px) {
+  .practice-tools label, .practice-tools #practice-chapter {flex:auto}
+  .practice-edit-tools {gap:3px}
+  .practice-edit-tools:has(#practice-indent) {width:100%;justify-content:space-between}
+  .practice-edit-tools button {font-size:.78rem}
+  .practice-nav span {white-space:normal;overflow-wrap:anywhere}
+  .practice-group>header {flex-wrap:wrap;gap:3px 9px}
+  .long-code :is(#practice-editor,#practice-lines) {height:262px}
 }

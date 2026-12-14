@@ -2,6 +2,7 @@
 import ast
 import builtins
 import contextlib
+import inspect
 import io
 import json
 import sys
@@ -15,8 +16,21 @@ class BoardOutput(io.StringIO):
         return super().write(value)
 
 
-def compile_counter(source):
+def compile_counter(source, practice=False):
     try:
+        if practice:
+            tree = ast.parse(source, "counter.py")
+            # Pyodide already owns the event loop. A standalone asyncio.run(job())
+            # from the lesson should await that job on the browser's existing loop.
+            for statement in tree.body:
+                if not isinstance(statement, ast.Expr):
+                    continue
+                call = statement.value
+                if (isinstance(call, ast.Call) and isinstance(call.func, ast.Attribute)
+                        and isinstance(call.func.value, ast.Name) and call.func.value.id == "asyncio"
+                        and call.func.attr == "run" and len(call.args) == 1 and not call.keywords):
+                    statement.value = ast.copy_location(ast.Await(call.args[0]), call)
+            return compile(tree, "counter.py", "exec", flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT), False
         return compile(source, "counter.py", "exec"), False
     except IndentationError as exc:
         if exc.msg != "unexpected indent":
@@ -55,7 +69,57 @@ def queue_tools(source, visited):
     return sorted(tools)
 
 
-def run_counter(source, replies=None, inspect_queue=False):
+# Record the ideas a learner actually reaches. A comment, a printed keyword
+# or code inside an unused function should not count as using that feature.
+def practice_tools(source, visited):
+    features = {
+        ast.List: "list", ast.Dict: "dict", ast.Set: "set", ast.Tuple: "tuple",
+        ast.Subscript: "index", ast.Slice: "slice", ast.JoinedStr: "format",
+        ast.Compare: "compare", ast.If: "if", ast.IfExp: "if", ast.For: "for",
+        ast.While: "while", ast.Break: "break", ast.Continue: "continue",
+        ast.Return: "return", ast.Import: "import", ast.ImportFrom: "import",
+        ast.Try: "try", ast.ExceptHandler: "except", ast.ClassDef: "class",
+        ast.ListComp: "comprehension", ast.Yield: "yield", ast.YieldFrom: "yield",
+        ast.AsyncFunctionDef: "async", ast.Await: "await",
+    }
+    operations = {ast.Add: "add-value", ast.Sub: "subtract", ast.Mult: "multiply"}
+    accepted_names = {"append", "get", "union", "title", "int", "len", "input", "range",
+                      "ceil", "list", "set", "tuple", "dict", "write_text", "read_text",
+                      "super", "next", "Protocol", "abstractmethod"}
+    found = set()
+    for node in ast.walk(ast.parse(source, "counter.py")):
+        if getattr(node, "lineno", None) not in visited:
+            continue
+        if isinstance(node, ast.Tuple) and isinstance(node.ctx, ast.Store):
+            found.add("unpack")
+        elif type(node) in features:
+            found.add(features[type(node)])
+        if isinstance(node, (ast.BinOp, ast.AugAssign)) and type(node.op) in operations:
+            found.add(operations[type(node.op)])
+        if isinstance(node, ast.ClassDef):
+            if node.bases:
+                found.add("inheritance")
+            for member in node.body:
+                if isinstance(member, ast.FunctionDef):
+                    found.add("__init__" if member.name == "__init__" else "method")
+        if isinstance(node, ast.FunctionDef):
+            found.add("def")
+            if node.args.defaults or any(node.args.kw_defaults):
+                found.add("default")
+            if node.decorator_list:
+                found.add("decorator")
+        if isinstance(node, ast.Call):
+            name = getattr(node.func, "id", None) or getattr(node.func, "attr", None)
+            if name in accepted_names:
+                found.add(name)
+        if isinstance(node, (ast.Name, ast.Attribute)):
+            name = getattr(node, "id", None) or getattr(node, "attr", None)
+            if name in {"Protocol", "abstractmethod"}:
+                found.add(name)
+    return sorted(found)
+
+
+async def run_lesson(source, replies=None, inspect_queue=False, practice=False):
     output = BoardOutput()
     trace = []
     calls = {}
@@ -83,7 +147,7 @@ def run_counter(source, replies=None, inspect_queue=False):
     def capture(frame, event, arg):
         if frame.f_code.co_filename != "counter.py":
             return None
-        if inspect_queue and event == "line":
+        if (inspect_queue or practice) and event == "line":
             visited.add(frame.f_lineno)
         if event == "call" and frame.f_code.co_name != "<module>":
             name = frame.f_code.co_name
@@ -98,7 +162,10 @@ def run_counter(source, replies=None, inspect_queue=False):
         finished_line = frame.f_lineno if at_limit else pending_lines.pop(frame, None)
         if finished_line is not None:
             values = {}
-            for scope in (namespace, frame.f_locals):
+            # Module locals already live in namespace. Accessing f_locals here
+            # can interfere with temporary comprehension variables on Python 3.12.
+            scopes = (namespace,) if frame.f_code.co_name == "<module>" else (namespace, frame.f_locals)
+            for scope in scopes:
                 for name, value in scope.items():
                     if name.startswith("_") or len(values) >= 8:
                         continue
@@ -116,11 +183,14 @@ def run_counter(source, replies=None, inspect_queue=False):
         return capture
 
     try:
-        program, margin_adjusted = compile_counter(source)
+        program, margin_adjusted = compile_counter(source, practice)
         with contextlib.redirect_stdout(output):
             sys.settrace(capture)
             try:
-                exec(program, namespace)
+                if program.co_flags & inspect.CO_COROUTINE:
+                    await eval(program, namespace)
+                else:
+                    exec(program, namespace)
             finally:
                 sys.settrace(None)
     except BaseException as exc:
@@ -132,9 +202,20 @@ def run_counter(source, replies=None, inspect_queue=False):
             tb = tb.tb_next
         error = {"name":type(exc).__name__, "message":getattr(exc, "msg", str(exc))[:350], "line":line}
     used = queue_tools(source, visited) if inspect_queue and not error and not margin_adjusted else []
-    return {"output":output.getvalue().splitlines(), "error":error, "trace":trace, "queueTools":used,
+    tools = []
+    if practice and not error:
+        analysed = "\n".join(line.lstrip(" \t") for line in source.split("\n")) if margin_adjusted else source
+        tools = practice_tools(analysed, visited)
+    return {"tools":tools, "output":output.getvalue().splitlines(), "error":error, "trace":trace, "queueTools":used,
             "calls":calls, "marginAdjusted":margin_adjusted, "inputs":input_log}
 
 
-json.dumps(run_counter(learner_source, json.loads(globals().get("learner_replies_json", "null")),
-                       globals().get("inspect_queue", False)), ensure_ascii=False)
+def run_counter(source, replies=None, inspect_queue=False, practice=False):
+    """Synchronous entry point for the offline checks."""
+    import asyncio
+    return asyncio.run(run_lesson(source, replies, inspect_queue, practice))
+
+
+async def browser_result():
+    result = await run_lesson(learner_source, json.loads(learner_replies_json), inspect_queue, is_practice)
+    return json.dumps(result, ensure_ascii=False)

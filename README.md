@@ -57,9 +57,11 @@ Search **OOP** in the course outline to see the object lessons together. The rem
 
 ## Practice
 
-Open [Practice](http://127.0.0.1:4177/#practice) for six coding questions across lessons 1.1 to 1.3. Each topic has a **Fix the code** question and a **Write it yourself** question. Find a question by lesson number, title or topic.
+Open [Practice](http://127.0.0.1:4177/#practice) for 66 questions across all 33 lessons. Each lesson has a **Fix the code** question followed by **Write it yourself**. Choose a chapter, search for a topic or lesson number, or use **Practise this lesson** in Learn. The chapter counts show how many questions you have solved.
 
-Type Python and choose **Run my code** or press Ctrl+Enter (Cmd+Enter on Mac). Compare **Your output** with **Expected output**. If Python reports an error, go to the line and try again. **Hint** and **Show solution** open only when you choose them. The variable questions check that you changed the same variable.
+Type Python and choose **Run my code** or press Ctrl+Enter (Cmd+Enter on Mac). Compare **Your output** with **Expected output**. If Python reports an error, go to the line and try again. **Hint** and **Show solution** open only when you choose them. For multi-line code, use **Indent** or **Outdent** to adjust the current line. Questions check the printed answer and, where relevant, look for the Python feature being taught. These checks are learning aids and do not prove that a solution handles every possible input.
+
+In [Read a number of cups](http://127.0.0.1:4177/#practice/lassi-count), change the customer replies and run the same code again. File exercises use a temporary browser file system that starts fresh on every run. For the async exercises, the editor runs a top-level `asyncio.run(job())` on the browser's existing event loop using `await`.
 
 Drafts and solved questions stay in this browser when local storage is available. You can revisit a question and try another answer. Practice uses the same bundled Python runner as Learn.
 
@@ -90,5 +92,7 @@ Hover over, focus or tap **Challenges** or **Progress** for a preview of those s
 Use the left and right arrow keys to step through a lesson, `R` to restart playback, and `/` to find a lesson. On smaller screens, the controls are pinned to the bottom. Light and dark themes and a reduced-motion setting are available.
 
 ## Project files
+
+The Practice questions are in `practice-problems.js`, `practice-foundations.js`, `practice-decisions.js`, `practice-functions.js`, `practice-objects.js` and `practice-advanced.js`. The editor and feedback are in `practice.js`. With Python and Node.js installed, run `python -m unittest discover -s tests` to check lesson examples, Practice answers and runner behaviour.
 
 `course.js` lists the chapters and lessons. `counter-lessons.js`, `input-lesson.js` and `token-lesson.js` contain the editable lessons. `collection-lessons.js` defines the shared walkthrough format and the tuple examples. The list, dictionary and set examples each have their own lesson file. Choosing **Run my code** starts a fresh browser worker using the bundled [Pyodide 0.27.7 runtime](https://github.com/pyodide/pyodide/releases/tag/0.27.7). See the [runtime licence](vendor/pyodide/LICENSE) and [Inter font licence](Inter-LICENSE.txt).

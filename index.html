@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="style.css?v=nav-previews1">
   <link rel="stylesheet" href="counter.css?v=queue1">
   <link rel="stylesheet" href="cheatsheets.css?v=practice2">
-  <link rel="stylesheet" href="practice.css?v=practice1">
+  <link rel="stylesheet" href="practice.css?v=all1">
   <script defer src="counter-lessons.js?v=oop2"></script>
   <script defer src="input-lesson.js?v=chai-input1"></script>
   <script defer src="token-lesson.js?v=oop2"></script>
@@ -20,15 +20,20 @@
   <script defer src="dictionary-lesson.js?v=collections1"></script>
   <script defer src="set-lesson.js?v=collections1"></script>
   <script defer src="course.js?v=oop2"></script>
-  <script defer src="counter-player.js?v=practice1"></script>
+  <script defer src="counter-player.js?v=all1"></script>
   <script defer src="collection-player.js?v=collections1"></script>
   <script defer src="beginner-sheets.js?v=queue1"></script>
   <script defer src="intermediate-sheets.js?v=oop2"></script>
   <script defer src="advanced-sheets.js"></script>
   <script defer src="cheatsheets.js?v=advanced1"></script>
   <script defer src="practice-problems.js?v=practice1"></script>
-  <script defer src="practice.js?v=practice1"></script>
-  <script defer src="app.js?v=practice2"></script>
+  <script defer src="practice-foundations.js?v=all1"></script>
+  <script defer src="practice-decisions.js?v=all1"></script>
+  <script defer src="practice-functions.js?v=all1"></script>
+  <script defer src="practice-objects.js?v=all1"></script>
+  <script defer src="practice-advanced.js?v=all1"></script>
+  <script defer src="practice.js?v=all1"></script>
+  <script defer src="app.js?v=all1"></script>
 </head>
 <body>
   <a class="skip" href="#lesson-title">Skip to lesson</a>
@@ -127,6 +132,7 @@
         <div class="meter" id="meter"></div>
         <h2 id="step-title"></h2><p id="detail"></p>
         <div class="controls"><button id="back"></button><button id="next"></button></div>
+        <a id="practise-lesson" href="#practice">Practise this lesson</a>
       </section>
       <section class="inspector"><div class="inspector-title"><span id="code-icon"></span><h2>Python code</h2><small id="filename"></small></div><div class="code-scroll" tabindex="0" role="region" aria-label="Lesson source code"><div id="code"></div></div></section>
       <section class="console"><div class="inspector-title"><span id="console-icon"></span><h2>Console output</h2></div><pre id="output"></pre></section>
@@ -137,7 +143,7 @@
     <div id="practice-library">
       <header class="practice-heading">
         <div>
-          <p class="eyebrow">Python fundamentals</p>
+          <p class="eyebrow">Python Learner / All levels</p>
           <h1 id="practice-title" tabindex="-1">Practice</h1>
           <p>Pick a lesson. Fix a mistake, then write a short program of your own.</p>
         </div>
@@ -151,6 +157,7 @@
         <label for="practice-search"><span class="sr-only">Find a practice question</span>
           <input type="search" id="practice-search" autocomplete="off" placeholder="Find a lesson or question">
         </label>
+        <select id="practice-chapter" aria-label="Filter by chapter"><option value="">All chapters</option></select>
         <span id="practice-matches" role="status"></span>
       </div>
       <div id="practice-topics"></div>
