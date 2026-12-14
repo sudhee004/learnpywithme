@@ -1,6 +1,6 @@
 # Python Learner
 
-Learn Python at a neighbourhood café. Follow a line of code and see what changes on the counter or pickup board. The free course has 26 lessons across six chapters. Four lessons have a live editor with five hands-on parts each. The other 22 use guided examples. Use the chapter and lesson numbers to find your place in the course outline or search for a number such as `1.2`.
+Learn Python at a neighbourhood café. Follow a line of code and see what changes on the counter or pickup board. The free course has 33 lessons across six chapters. Six lessons have a live editor with five hands-on parts each. The other 27 use guided examples. Use the chapter and lesson numbers to find your place in the course outline or search for a number such as `1.2`.
 
 ## Run locally
 
@@ -25,6 +25,10 @@ In [1.2 Your first chai ticket](http://127.0.0.1:4177/#first-ticket), put a drin
 
 In [1.3 Changing a variable](http://127.0.0.1:4177/#variables), update Meera’s chai order and see which drink the counter should serve. Print before and after the change, fix a line that compares instead of assigning, then write Ravi’s order yourself.
 
+In [1.10 Take a chai order with input()](http://127.0.0.1:4177/#chai-input), write the Python code and fill in **Customer replies** before choosing **Run my code**. Each `input()` reads the next reply as text. Convert the cup count with `int()`, print the bill, correct a reply such as `two`, then write an evening ticket yourself. Change either reply and rerun the same program to see the new ticket.
+
+In [2.5 Run a café token queue](http://127.0.0.1:4177/#token-queue), number the orders with `range()`, skip a cancelled token with `continue` and close the counter with `break`. Run your own evening queue and follow each printed message on the pickup board.
+
 In [4.1 Defining a function](http://127.0.0.1:4177/#functions), write a chai announcement once and call it twice. Try leaving off the brackets, repair an indentation error, then write your own lemon tea announcement. Each part saves your draft in this browser. A part counts as solved when your run meets its exercise goal.
 
 ## Collections in Python foundations
@@ -38,6 +42,27 @@ Each collection lesson starts with a definition and uses five read-only worked e
 | [1.8 Dictionaries](http://127.0.0.1:4177/#dictionaries) | Find the count under a milk name, record a delivery, and handle a missing key. |
 | [1.9 Sets](http://127.0.0.1:4177/#sets) | Record each guest once, check whether a card number is present, and combine the guests from two shifts. |
 
+### Classes and objects
+
+In [5.3 Creating an object](http://127.0.0.1:4177/#classes), make a badge for Mina. In [5.4 Updating an object](http://127.0.0.1:4177/#methods), add a stamp to a loyalty card. In [5.5 Inheritance in a takeaway order](http://127.0.0.1:4177/#inheritance), reuse the regular chai price and add ₹5 for packing. Select **Start** to watch the example or **Next step** to read at your own pace.
+
+Search **OOP** in the course outline to see the object lessons together. The remaining examples in Chapter 5 cover the following topics.
+
+| Learn lesson | What to watch |
+| --- | --- |
+| [5.6 Encapsulation](http://127.0.0.1:4177/#encapsulation) | A wallet pays ₹20 for chai and declines a ₹15 snack when only ₹10 is left. |
+| [5.7 Polymorphism](http://127.0.0.1:4177/#polymorphism) | The same method call prints different receipts for cash and UPI. |
+| [5.8 Abstraction](http://127.0.0.1:4177/#abstraction) | An abstract class sets a brewing rule. The chai class supplies the method. |
+| [5.9 Interfaces](http://127.0.0.1:4177/#interfaces) | A token board has the method a display needs. Python’s `Protocol` describes that method for a type checker. |
+
+## Practice
+
+Open [Practice](http://127.0.0.1:4177/#practice) for six coding questions across lessons 1.1 to 1.3. Each topic has a **Fix the code** question and a **Write it yourself** question. Find a question by lesson number, title or topic.
+
+Type Python and choose **Run my code** or press Ctrl+Enter (Cmd+Enter on Mac). Compare **Your output** with **Expected output**. If Python reports an error, go to the line and try again. **Hint** and **Show solution** open only when you choose them. The variable questions check that you changed the same variable.
+
+Drafts and solved questions stay in this browser when local storage is available. You can revisit a question and try another answer. Practice uses the same bundled Python runner as Learn.
+
 ## Lesson controls
 
 Open [Beginner cheatsheets](http://127.0.0.1:4177/#cheatsheets) for 12 topics and 45 entries, or [Intermediate cheatsheets](http://127.0.0.1:4177/#cheatsheets/intermediate) for eight topics and 35 entries. Select a level and search by topic, Python word or sheet number. Each entry includes an example, its result and a common mistake. Related Learn links use the existing course numbers. Intermediate sheets include the extra files or terminal commands needed for examples such as importing your own module and testing a bill.
@@ -46,9 +71,9 @@ Open [Beginner cheatsheets](http://127.0.0.1:4177/#cheatsheets) for 12 topics an
 
 The header saves an English, Kannada or Hindi language preference in this browser. Course text is currently in English.
 
-Learn and Cheatsheets fade between workspaces. Switching back restores the current lesson step and draft. The motion control and your system’s reduced-motion setting can both turn off the fade.
+Learn, Practice and Cheatsheets fade between workspaces. Switching back restores the current lesson step and draft. The motion control and your system’s reduced-motion setting can both turn off the fade.
 
-Hover over, focus or tap **Practice**, **Challenges** or **Progress** for a preview of those sections.
+Hover over, focus or tap **Challenges** or **Progress** for a preview of those sections.
 
 **Start** plays the prepared walkthrough from the beginning. In an editable lesson, choose **Worked example** to explore that walkthrough or **Your turn** to write Python. **Run my code** executes the text in the editor. After a run, use the execution arrows to see which line ran and what the board showed at that moment.
 
@@ -66,4 +91,4 @@ Use the left and right arrow keys to step through a lesson, `R` to restart playb
 
 ## Project files
 
-`course.js` lists the chapters and lessons. `counter-lessons.js` contains the editable lessons. `collection-lessons.js` defines the shared walkthrough format and the tuple examples. The list, dictionary and set examples each have their own lesson file. Choosing **Run my code** starts a fresh browser worker using the bundled [Pyodide 0.27.7 runtime](https://github.com/pyodide/pyodide/releases/tag/0.27.7). See the [runtime licence](vendor/pyodide/LICENSE) and [Inter font licence](Inter-LICENSE.txt).
+`course.js` lists the chapters and lessons. `counter-lessons.js`, `input-lesson.js` and `token-lesson.js` contain the editable lessons. `collection-lessons.js` defines the shared walkthrough format and the tuple examples. The list, dictionary and set examples each have their own lesson file. Choosing **Run my code** starts a fresh browser worker using the bundled [Pyodide 0.27.7 runtime](https://github.com/pyodide/pyodide/releases/tag/0.27.7). See the [runtime licence](vendor/pyodide/LICENSE) and [Inter font licence](Inter-LICENSE.txt).

@@ -159,14 +159,14 @@ const coffeeReady = "Filter coffee ready";
 const callChai = callExample("announce", chaiReady);
 const callCoffee = callExample("announce", coffeeReady);
 const missingCall = part("Fix the silent board",
-  "The chai is ready. Python knows the name announce, but the board stays silent. A function runs when you call it with brackets.",
-  "Run the starter. It finishes quietly. Add () to each of the last two lines and try again.",
-  "A line containing only announce refers to the function. Write announce() to call it.",
+  "The chai is ready, but the board is blank. Writing announce gives Python a name. Adding () tells Python to run it.",
+  "Run the code. It prints nothing. Add () to the last two lines and try again.",
+  "Write announce() twice. Each call should add one message to the board.",
   "Tokens 24 and 25 · Two cups of chai", "No tokens have been called", [chaiReady, chaiReady], callChai,
   'def announce():\n    print("Chai ready")\nannounce\nannounce');
 missingCall.alternative = {...missingCall,
   task:"Run this version to see the indentation error. Add four spaces before print and run it again.",
-  hint:"The indented line belongs inside the function. The two calls start at the left edge.",
+  hint:"Use four spaces before print to put it inside the function. Start both calls at the left edge.",
   starter:'def announce():\nprint("Chai ready")\nannounce()\nannounce()'};
 const pickupFunctions = counterLesson("functions", "Defining a function", "Write a pickup announcement once and use it for two cups of chai.", "Pickup board", [
   part("Repeat the announcement",
@@ -176,20 +176,20 @@ const pickupFunctions = counterLesson("functions", "Defining a function", "Write
     "Tokens 21, 22 and 23 · Three cups of chai", "Three cups waiting to be called",
     [chaiReady, chaiReady, "Masala chai ready"], signExample([chaiReady, chaiReady, "Masala chai ready"])),
   part("Call the function",
-    "A function gives a name to a few instructions. The def line saves them. Each call runs the indented line below it.",
-    "Type the indented print line inside announce. Below it, type announce() twice, starting at the left edge.",
-    'Use four spaces before print("Chai ready"). The calls need brackets too.',
+    "A function is a set of steps we can run by name. Here def gives it the name announce. Each time we write announce(), Python prints the message.",
+    "Write the print line inside announce. Start it with four spaces. Then write announce() on two separate lines at the left edge.",
+    'The editor has added the four spaces for you. Type print("Chai ready") there. Remember the brackets in announce().',
     "Tokens 24 and 25 · Chai at the counter", "Two tokens waiting", [chaiReady, chaiReady], callChai, "def announce():\n    "),
   part("Change the drink once",
-    "The next two customers have ordered filter coffee. Both calls use the same function. Where would you change the drink?",
-    "Change the words inside print to “Filter coffee ready”. Predict what both calls will show, then run.",
+    "Two customers order filter coffee. We can change both announcements by editing just one line in the function.",
+    "Change the message to “Filter coffee ready”. Run the code. Did both messages change?",
     "Edit the indented line once. You can leave both calls as they are.",
     "Tokens 26 and 27 · Filter coffee", "Two filter coffees waiting", [coffeeReady, coffeeReady], callCoffee, callChai.code),
   missingCall,
   part("Call two fresh orders",
     "Two lemon teas are ready. Write the announcement yourself. You can choose your own function name.",
-    "Define a function that prints “Lemon tea ready”. Call your function twice to put two messages on the board.",
-    "Start with def, your chosen name, (), and a colon. Give the function one indented print line. Add two calls below it.",
+    "Write a function that prints “Lemon tea ready”. Call it twice so both customers see a message.",
+    "Start with def call_tea(): and put four spaces before print on the next line. Write call_tea() twice at the left edge, once on each line.",
     "Tokens 28 and 29 · Lemon tea", "Two lemon teas waiting", ["Lemon tea ready", "Lemon tea ready"],
     callExample("call_tea", "Lemon tea ready"))
 ]);

@@ -1,7 +1,8 @@
 import { loadPyodide } from "./vendor/pyodide/pyodide.mjs";
 
-self.onmessage = async ({data: source}) => {
+self.onmessage = async ({data}) => {
   try {
+    const {source, replies, inspectQueue} = typeof data === "string" ? {source:data} : data;
     const base = new URL("./vendor/pyodide/", import.meta.url).href;
     const [python, runner] = await Promise.all([
       loadPyodide({indexURL: base}),
@@ -11,6 +12,8 @@ self.onmessage = async ({data: source}) => {
       })
     ]);
     python.globals.set("learner_source", source);
+    python.globals.set("learner_replies_json", JSON.stringify(replies ?? null));
+    python.globals.set("inspect_queue", Boolean(inspectQueue));
     self.postMessage({kind:"ready"});
     const result = python.runPython(runner);
     self.postMessage({kind:"result", result:JSON.parse(result)});

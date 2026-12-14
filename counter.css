@@ -24,6 +24,10 @@
 .ticket-paper {padding:10px 12px 14px;background:#fffcef;color:#362f25;border:1px solid #d2c9ad;border-bottom:3px dotted #b1a68b;box-shadow:1px 2px 3px #35261518;font:.81rem/1.6 var(--mono)}
 .ticket-head {border-bottom:1px dashed #a69b84;padding-bottom:5px;margin-bottom:6px;color:#60533d;font-size:.66rem;letter-spacing:.045em;text-transform:uppercase}
 .ticket-paper .message {white-space:pre-wrap;overflow-wrap:anywhere}
+.pickup-log {border-top:1px solid var(--line);font:.85rem/1.5 var(--mono)}
+.pickup-log .message {display:flex;align-items:baseline;gap:7px;padding:4px 0;overflow-wrap:anywhere}
+.pickup-log .message svg {width:13px;height:13px;flex:none;color:var(--muted)}
+.pickup-log .message span {min-width:0;white-space:pre-wrap}
 .counter-note,.slip-line {overflow-wrap:anywhere}
 .counter-note {font-size:.8rem;line-height:1.45;margin:2px 0 10px}
 .slip-label {display:block;font-size:.67rem;color:var(--muted);margin-bottom:4px}
@@ -41,6 +45,14 @@
 .workbench label {display:block;margin:8px 0 4px;font-size:.77rem;font-weight:650}
 #editor {display:block;width:100%;min-height:115px;resize:vertical;padding:10px 12px;background:var(--inset);color:var(--text);border:1px solid var(--line);border-radius:7px;font:.91rem/1.65 var(--mono);tab-size:4}
 #editor::placeholder {color:var(--subtle)}
+#customer-replies {min-width:0;padding:8px 12px 12px;margin:12px 0 0;border:1px solid var(--line);border-radius:7px}
+#customer-replies legend {padding:0 4px;font-size:.8rem;font-weight:650}
+#customer-replies p {color:var(--muted);font-size:.79rem;line-height:1.45}
+.reply-fields {display:flex;flex-wrap:wrap;gap:4px 10px}
+.reply-fields label {flex:2 1 140px;min-width:0}
+.reply-fields label:last-child {flex:1 1 95px}
+.reply-fields input {display:block;width:100%;margin-top:4px;padding:8px;color:var(--text);background:var(--inset);border:1px solid var(--line);border-radius:5px;font:inherit}
+@media(max-width:680px) {.reply-fields input {font-size:16px}}
 .bench-actions,.trace-controls {display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-top:9px}
 #run-code {background:var(--coral);border-color:var(--coral);color:#30231d}
 #demo-code,#collection-code {border:1px solid var(--line);border-radius:7px}

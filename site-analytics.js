@@ -1,7 +1,7 @@
 "use strict";
 
-// The live course has one HTML document. Count visits to lessons and sheet
-// topics, keeping editor text, search terms and unrecognised fragments out.
+// Only count known lessons, practice questions and sheet topics.
+// Keep editor text, search terms and unrecognised fragments out.
 (() => {
   if (location.hostname !== "learnpywithme.vercel.app") return;
 
@@ -22,7 +22,10 @@
     function trackPage() {
       const [section, second, third] = location.hash.slice(1).split("/");
       let path;
-      if (section === "cheatsheets") {
+      if (section === "practice") {
+        const problem = practiceProblems.find(item => item.id === second);
+        path = "practice" + (problem ? "/" + problem.id : "");
+      } else if (section === "cheatsheets") {
         const level = Object.hasOwn(sheetLevels, second) ? sheetLevels[second] : sheetLevels.beginner;
         const topicId = level === sheetLevels.beginner ? second : third;
         const topic = level.topics.find(item => item.id === topicId);

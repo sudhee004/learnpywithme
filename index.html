@@ -4,26 +4,31 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#252620">
-  <meta name="description" content="Follow Python code through a tiny café. Explore 26 free lessons with interactive data, memory and app previews.">
+  <meta name="description" content="Follow Python code through a tiny café. Explore 33 free lessons with interactive data, memory and app previews.">
   <title>Python Learner</title>
-  <script defer src="site-analytics.js"></script>
+  <script defer src="site-analytics.js?v=practice1"></script>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css?v=nav-previews1">
-  <link rel="stylesheet" href="counter.css?v=collections1">
-  <link rel="stylesheet" href="cheatsheets.css?v=advanced1">
-  <script defer src="counter-lessons.js?v=variables1"></script>
+  <link rel="stylesheet" href="counter.css?v=queue1">
+  <link rel="stylesheet" href="cheatsheets.css?v=practice2">
+  <link rel="stylesheet" href="practice.css?v=practice1">
+  <script defer src="counter-lessons.js?v=oop2"></script>
+  <script defer src="input-lesson.js?v=chai-input1"></script>
+  <script defer src="token-lesson.js?v=oop2"></script>
   <script defer src="collection-lessons.js?v=collections1"></script>
   <script defer src="list-lesson.js?v=collections1"></script>
   <script defer src="dictionary-lesson.js?v=collections1"></script>
   <script defer src="set-lesson.js?v=collections1"></script>
-  <script defer src="course.js?v=variables1"></script>
-  <script defer src="counter-player.js?v=variables1"></script>
+  <script defer src="course.js?v=oop2"></script>
+  <script defer src="counter-player.js?v=practice1"></script>
   <script defer src="collection-player.js?v=collections1"></script>
-  <script defer src="beginner-sheets.js"></script>
-  <script defer src="intermediate-sheets.js"></script>
+  <script defer src="beginner-sheets.js?v=queue1"></script>
+  <script defer src="intermediate-sheets.js?v=oop2"></script>
   <script defer src="advanced-sheets.js"></script>
   <script defer src="cheatsheets.js?v=advanced1"></script>
-  <script defer src="app.js?v=advanced1"></script>
+  <script defer src="practice-problems.js?v=practice1"></script>
+  <script defer src="practice.js?v=practice1"></script>
+  <script defer src="app.js?v=practice2"></script>
 </head>
 <body>
   <a class="skip" href="#lesson-title">Skip to lesson</a>
@@ -54,6 +59,14 @@
             <div id="write-area">
               <label for="editor">Your Python code</label>
               <textarea id="editor" rows="5" maxlength="12000" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-describedby="task-copy"></textarea>
+              <fieldset id="customer-replies" hidden>
+                <legend>Customer replies</legend>
+                <p>Type the answers here before you run. Each input() reads the next reply.</p>
+                <div class="reply-fields">
+                  <label>Drink name<input id="reply-drink" type="text" maxlength="80" autocomplete="off"></label>
+                  <label id="reply-cups-label">Number of cups<input id="reply-cups" type="text" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+                </div>
+              </fieldset>
               <div class="bench-actions"><button id="run-code" type="button">Run my code</button><button id="stop-code" type="button" hidden>Stop run</button><button id="show-hint" type="button" aria-expanded="false" aria-controls="coding-hint">Hint</button></div>
               <p id="coding-hint" class="hint-copy" hidden></p>
             </div>
@@ -120,6 +133,30 @@
     </aside>
   </main>
   <footer class="course-credit">Python Learner course content © 2026 Sudheesh.</footer>
+  <main id="practice" hidden>
+    <div id="practice-library">
+      <header class="practice-heading">
+        <div>
+          <p class="eyebrow">Python fundamentals</p>
+          <h1 id="practice-title" tabindex="-1">Practice</h1>
+          <p>Pick a lesson. Fix a mistake, then write a short program of your own.</p>
+        </div>
+        <div class="practice-progress">
+          <strong id="practice-count"></strong>
+          <div id="practice-meter" aria-hidden="true"></div>
+          <span>On this device</span>
+        </div>
+      </header>
+      <div class="practice-tools">
+        <label for="practice-search"><span class="sr-only">Find a practice question</span>
+          <input type="search" id="practice-search" autocomplete="off" placeholder="Find a lesson or question">
+        </label>
+        <span id="practice-matches" role="status"></span>
+      </div>
+      <div id="practice-topics"></div>
+    </div>
+    <div id="practice-question" hidden></div>
+  </main>
   <main id="cheatsheets" class="sheet-workspace" hidden>
     <div id="sheet-library">
       <header class="sheet-heading"><p class="eyebrow">Python Learner / Cheatsheets</p><h1 id="sheet-heading" tabindex="-1">Beginner cheatsheets</h1>

@@ -69,7 +69,7 @@ function friendly(value,format){
   return String(value);
 }
 function highlight(line){
-  const tokens=line.split(/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\b(?:print|for|in|if|else|while|def|class|return|yield|try|except|async|await|from|import|True|False|int|len|set|next|range|[0-9]+)\b)/g);
+  const tokens=line.split(/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\b(?:print|for|in|if|else|while|continue|break|def|class|return|yield|try|except|async|await|from|import|True|False|int|len|set|next|range|[0-9]+)\b)/g);
   return tokens.map((t,i)=>i%2 ? '<span class="'+(/^["']/.test(t)?"token-string":"token-key")+'">'+esc(t)+'</span>' : esc(t)).join("");
 }
 function theme(name){
@@ -91,14 +91,14 @@ $("theme").onclick=()=>{const next=document.documentElement.dataset.theme==="dar
 function initSectionPreviews() {
   const sections = $("sections");
   const planned = [
-    ["code", "Practice", "Practice is coming soon", "Try short Python exercises for each topic."],
+    ["code", "Practice"],
     ["file", "Cheatsheets"],
     ["trophy", "Challenges", "Challenges are coming soon", "Put a few lessons together to solve a café problem."],
     ["chart", "Progress", "Progress is coming soon", "See the lessons you have finished, chapter by chapter."]
   ];
   sections.innerHTML = '<a id="nav-learn" class="section-tab current" aria-current="page" href="#hello-python">'+icon("book")+'Learn</a>' +
     planned.map(([symbol, label, title, description]) => {
-      if (label === "Cheatsheets") return '<a id="nav-sheets" class="section-tab" href="#cheatsheets">'+icon(symbol)+label+'</a>';
+      if (!title) return '<a id="nav-'+(label==="Practice"?"practice":"sheets")+'" class="section-tab" href="#'+label.toLowerCase()+'">'+icon(symbol)+label+'</a>';
       const id = "preview-" + label.toLowerCase();
       return '<span class="section-preview"><button type="button" class="section-tab" aria-describedby="'+id+'" aria-expanded="false">'+icon(symbol)+label+'</button>'+
         '<span class="preview-layer" role="tooltip" id="'+id+'" hidden><span class="preview-card"><span class="preview-clock">'+icon("clock")+'</span>'+
@@ -233,7 +233,13 @@ function refreshLibrary(){
   const query=$("search").value.toLowerCase().trim();
   let count=0;
   $("chapters").innerHTML=chapters.map(({title:name},ci)=>{
-    const matches=lessons.map((item,i)=>({item,i})).filter(({item,i})=>chapterIndex(i)===ci && (lessonNumber(i)+" "+name+" "+item.title+" "+item.id+" "+item.description+" "+item.code.join(" ")).toLowerCase().includes(query));
+    const matches=lessons.map((item,i)=>({item,i})).filter(({item,i})=>{
+      if (chapterIndex(i)!==ci) return false;
+      const isObjectLesson=["classes","methods","inheritance","encapsulation","polymorphism","abstraction","interfaces"].includes(item.id);
+      if (query==="oop" || query==="oops") return isObjectLesson;
+      const topic=isObjectLesson ? "object oriented programming object-oriented programming" : "";
+      return [lessonNumber(i),name,item.title,item.id,item.description,topic,...item.code].join(" ").toLowerCase().includes(query);
+    });
     count+=matches.length;if(!matches.length)return "";
     const links=matches.map(({item,i})=>'<a href="#'+item.id+'" '+(i===lessonIndex?'aria-current="page"':'')+'><span>'+lessonNumber(i)+' '+esc(item.title)+'</span>'+(completed.has(item.id)?'<small>Completed</small>':"")+'</a>').join("");
     return '<details '+(query||ci===chapterIndex(lessonIndex)?"open":"")+'><summary>'+(ci+1)+'. '+esc(name)+'</summary>'+links+'</details>';
@@ -247,6 +253,7 @@ function openLibrary(focusSearch){
 }
 let focusSheetSearch = false;
 function findInSection(){
+  if (!$("practice").hidden) {findPracticeQuestion();return;}
   if ($("cheatsheets").hidden) {openLibrary(true);return;}
   if (location.hash === sheetLevel.home) $("sheet-search").focus();
   else {focusSheetSearch=true;location.hash=sheetLevel.home;}
@@ -447,23 +454,33 @@ let loadedLessonId;
 function renderRoute(){
   const parts = location.hash.slice(1).split("/");
   const reading = parts[0] === "cheatsheets";
-  const wasReading = !$("cheatsheets").hidden;
+  const practising = parts[0] === "practice";
+  const learning = !reading && !practising;
+  const wasAway = $("learn-workspace").hidden;
+  if (!$("practice").hidden) cancelRun();
   $("cheatsheets").hidden=!reading;
-  $("learn-workspace").hidden=reading;
-  dock.hidden=reading;
+  $("practice").hidden=!practising;
+  $("learn-workspace").hidden=!learning;
+  dock.hidden=!learning;
   document.body.classList.toggle("reading-sheets",reading);
-  for(const [id,active] of [["nav-learn",!reading],["nav-sheets",reading]]){
+  document.body.classList.toggle("practising",practising);
+  for(const [id,active] of [["nav-learn",learning],["nav-practice",practising],["nav-sheets",reading]]){
     const link=$(id);
     link.classList.toggle("current",active);
     if(active)link.setAttribute("aria-current","page");else link.removeAttribute("aria-current");
   }
-  $("find").innerHTML=icon("search")+(reading?"Find sheet":"Find lesson")+" <kbd>/</kbd>";
-  $("find").setAttribute("aria-label",reading?"Find a cheatsheet":"Find a lesson");
+  $("find").innerHTML=icon("search")+(practising?"Find question":reading?"Find sheet":"Find lesson")+" <kbd>/</kbd>";
+  $("find").setAttribute("aria-label",practising?"Find a practice question":reading?"Find a cheatsheet":"Find a lesson");
   const skip=document.querySelector(".skip");
-  skip.textContent=reading?"Skip to cheatsheet":"Skip to lesson";
-  if(reading){
+  skip.textContent=practising?"Skip to practice":reading?"Skip to cheatsheet":"Skip to lesson";
+  if(!learning){
     if(playbackState==="playing")setPlayback("paused");
     cancelRun();
+    if(practising){
+      openPractice(parts[1]);
+      skip.href=$("practice-library").hidden?"#question-title":"#practice-title";
+      return;
+    }
     openCheatsheetRoute(parts);
     skip.href=$("sheet-library").hidden?"#sheet-topic-title":"#sheet-heading";
     if(focusSheetSearch){$("sheet-search").focus();focusSheetSearch=false;}
@@ -473,31 +490,32 @@ function renderRoute(){
   const index=lessons.findIndex(l=>"#"+l.id===location.hash);
   const nextIndex=Math.max(0,index);
   $("nav-learn").href="#"+lessons[nextIndex].id;
-  if(wasReading && loadedLessonId===lessons[nextIndex].id){
+  if(wasAway && loadedLessonId===lessons[nextIndex].id){
+    document.title=current().title+" · Python Learner";
     render(false);$("lesson-title").focus({preventScroll:true});window.scrollTo(0,0);return;
   }
   enterDeskPart();deskView="write";
   collectionMomentIndex=0;
   lessonIndex=nextIndex;loadedLessonId=current().id;step=0;lessonFrame();render(false);window.scrollTo(0,0);
-  if(wasReading)$("lesson-title").focus({preventScroll:true});
+  if(wasAway)$("lesson-title").focus({preventScroll:true});
   setPlayback("ready");
 }
-// Keep the navigation bar still while the two workspaces trade places.
+// Keep the navigation bar still while workspaces trade places.
 function route(){
   const interruptedExit=Boolean(sectionExit);
   sectionExit?.cancel();
   sectionArrival?.cancel();
   sectionExit=null;
   sectionArrival=null;
-  const reading=location.hash.split("/")[0]==="#cheatsheets";
-  const wasReading=!$("cheatsheets").hidden;
-  const outgoing=wasReading?$("cheatsheets"):$("learn-workspace");
-  if(interruptedExit && !reading && !wasReading && location.hash==="#"+loadedLessonId)return;
-  if(reading===wasReading || root.classList.contains("still") || !outgoing.animate){
+  const section=location.hash.slice(1).split("/")[0];
+  const incoming=section==="practice" || section==="cheatsheets" ? $(section) : $("learn-workspace");
+  const outgoing=document.querySelector("main:not([hidden])");
+  if(interruptedExit && incoming===outgoing && location.hash==="#"+loadedLessonId)return;
+  if(incoming===outgoing || root.classList.contains("still") || !outgoing.animate){
     renderRoute();
     return;
   }
-  if(reading && playbackState==="playing")setPlayback("paused");
+  if(playbackState==="playing")setPlayback("paused");
   const fade=outgoing.animate([{opacity:1},{opacity:0}],{duration:115,easing:"ease-in",fill:"forwards"});
   sectionExit=fade;
   fade.finished.then(()=>{
@@ -506,7 +524,6 @@ function route(){
     fade.cancel();
     renderRoute();
     if(!root.classList.contains("still")){
-      const incoming=reading?$("cheatsheets"):$("learn-workspace");
       sectionArrival=incoming.animate([{opacity:0},{opacity:1}],{duration:240,easing:"ease-out"});
     }
   },()=>{ /* A newer destination superseded the fade. */ });
@@ -518,7 +535,7 @@ document.addEventListener("keydown",e=>{
   if(e.key==="Escape" && !document.fullscreenElement && !$("library").open) showFullScreen(false);
   if(e.ctrlKey||e.metaKey||e.altKey||$("library").open||e.target.closest("#scene-viewport,select,input,textarea,[contenteditable=true]"))return;
   if(e.key==="/"){e.preventDefault();findInSection();return}
-  if(!$("cheatsheets").hidden)return;
+  if($("learn-workspace").hidden)return;
   if(e.key==="ArrowLeft"){e.preventDefault();move(step-1)}
   if(e.key==="ArrowRight"){e.preventDefault();move(step+1)}
   if(e.key.toLowerCase()==="r" && !e.repeat){e.preventDefault();startFromBeginning()}
